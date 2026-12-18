@@ -191,7 +191,27 @@ ul, ol { list-style: none; }
   background: #ffffff14; box-shadow: 0 0 0 1px #f0cf8359 inset; backdrop-filter: blur(3px);
 }
 .hero-date svg { width: 1.05em; height: 1.05em; color: var(--color-gold-light); }
-.hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1.7rem; }
+
+/* The one thing a devotee is meant to do on this page, so it is sized up and
+   ringed in gold against the photograph. The halo is a box-shadow keyframe
+   rather than a transform, so it never shifts the button or the text under it;
+   the reduced-motion block at the foot of this file switches it off. */
+.hero-actions .button {
+  padding: 1.05em 2.2em; font-size: clamp(1rem, 1.3vw, 1.15rem); font-weight: 600;
+  letter-spacing: .01em;
+  box-shadow: 0 0 0 1px #c89527 inset, 0 10px 26px #1c05094d, 0 0 0 0 #f1cf8073;
+  animation: hero-cta-halo 2.9s ease-out infinite;
+}
+.hero-actions .button:hover, .hero-actions .button:focus-visible { animation-play-state: paused; }
+.hero-actions .button svg { transition: transform .18s; }
+.hero-actions .button:hover svg { transform: translateX(3px); }
+
+@keyframes hero-cta-halo {
+  0%   { box-shadow: 0 0 0 1px #c89527 inset, 0 10px 26px #1c05094d, 0 0 0 0 #f1cf8073; }
+  65%  { box-shadow: 0 0 0 1px #c89527 inset, 0 10px 26px #1c05094d, 0 0 0 15px #f1cf8000; }
+  100% { box-shadow: 0 0 0 1px #c89527 inset, 0 10px 26px #1c05094d, 0 0 0 0 #f1cf8000; }
+}
 
 @media (min-width: 901px) {
   .hero-photo { align-self: stretch; height: 100%; object-fit: cover; }
@@ -328,59 +348,113 @@ ul, ol { list-style: none; }
 .final-cta p:last-of-type { margin-top: .4rem; font: 400 1rem/1.5 var(--font-sans); color: #f5dcc3; font-variant-numeric: lining-nums; }
 .cta-vel { position: absolute; left: 5%; top: 50%; transform: translateY(-50%); height: 86%; width: auto; pointer-events: none; }
 
-/* --- footer -------------------------------------------------------------- */
+/* --- footer --------------------------------------------------------------
+   Wine and gold, the same palette the hero opens with, so the page closes on
+   the colour it started in. This used to be temple green (#183e30), which
+   collided with the wine "Ready for Thaipusam?" band directly above it — two
+   unrelated dark slabs with a strip of cream between them. The green stays
+   where it earns its keep: the darshan rail.
+   --------------------------------------------------------------------------- */
 
 .festival-footer {
   --footer-brass: var(--color-gold-light);
-  --footer-rule: #617967;
-  margin-block-start: clamp(2rem, 5vw, 4rem);
+  --footer-rule: #ffffff2b;
+  --footer-muted: #d8b3a6;
   color: var(--color-sandal);
-  background: #183e30;
-  border-top: 1px solid var(--footer-rule);
+  background: linear-gradient(#400813, #2b0409 65%);
   font-size: 1rem;
 }
-.footer-grid {
-  display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1fr);
-  align-items: start; gap: clamp(1.75rem,5vw,5rem); padding-block: clamp(2rem,5vw,4.5rem);
+/* The CTA band above is wine too, so the two now meet with no cream gap.
+   This gold hairline is what marks the seam — the same vel-gold as the rule
+   under the hero's headline. */
+.festival-footer::before {
+  content: ""; display: block; height: 2px;
+  background: linear-gradient(90deg, #e9b84900, var(--color-gold-light) 24%, #bd8a1c 50%, var(--color-gold-light) 76%, #e9b84900);
 }
+.footer-grid {
+  display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.82fr) minmax(0,1fr);
+  align-items: start; gap: clamp(1.75rem,5vw,5rem); padding-block: clamp(2.2rem,4.5vw,4rem);
+}
+
+/* the festival, in the left column */
 .footer-year { display: flex; align-items: center; gap: .55rem; font-size: .8rem; font-weight: 700; letter-spacing: .14em; color: var(--footer-brass); }
 .footer-year span { width: 1.8rem; height: 1px; background: currentColor; }
 .footer-intro h2 { color: var(--color-sandal); font-size: clamp(2.1rem,3.5vw,3rem); line-height: .97; margin: .65rem 0; }
 .footer-intro h2 i { color: var(--footer-brass); font-weight: 600; }
-.footer-intro time { display: block; font-size: .84rem; color: #cfdbcd; }
+.footer-intro time { display: block; font-size: .84rem; color: var(--footer-muted); }
 .calendar-link, .footer-top { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-decoration: none; }
-.calendar-link { margin-top: 1rem; padding: .55rem .85rem; min-height: 42px; border-radius: 999px; border: 1px solid var(--footer-rule); background: var(--footer-brass); color: #183e30; font-weight: 700; font-size: .83rem; }
-.calendar-link:hover { background: #f3e3c8; }
-.footer-guide h2, .footer-hours h2 { margin: 0 0 .85rem; font-size: 1.55rem; color: var(--color-sandal); }
-.footer-guide a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 44px; border-bottom: 1px solid var(--footer-rule); text-decoration: none; }
-.footer-guide svg { color: var(--footer-brass); }
-.footer-guide a:hover, .footer-contact a:hover, .footer-top:hover { color: var(--footer-brass); text-decoration: underline; text-underline-offset: .24em; }
+.calendar-link {
+  margin-top: 1.1rem; padding: .6rem 1.15rem; min-height: 42px; border: 0; border-radius: 999px;
+  background: linear-gradient(145deg, #fbe3a8, #e0a52a); color: #3a1c04;
+  box-shadow: 0 0 0 1px #c89527 inset, 0 6px 16px #12030640;
+  font-weight: 700; font-size: .85rem;
+}
+.calendar-link:hover { filter: brightness(1.06); }
+/* Murugan's call, closing the page the way the temple closes a prayer. It also
+   fills what was a tall empty well under the calendar button. */
+.footer-chant { margin-top: clamp(1.5rem, 3.5vw, 2.4rem); }
+.footer-chant span { display: block; font-family: var(--font-tamil); font-size: 1.15rem; line-height: 1.5; color: var(--footer-brass); }
+.footer-chant small { display: block; margin-top: .2rem; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--footer-muted); }
+
+/* the two link columns */
+.footer-guide h2, .footer-hours h2 { margin: 0 0 .9rem; font-size: 1.4rem; color: var(--color-sandal); }
+.footer-guide a {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  min-height: 46px; border-bottom: 1px solid var(--footer-rule); text-decoration: none;
+  transition: color .18s, border-color .18s, padding-inline-start .18s;
+}
+.footer-guide a:hover { color: var(--footer-brass); border-color: var(--footer-brass); padding-inline-start: .4rem; }
+.footer-guide svg { color: var(--footer-brass); transition: transform .18s; }
+.footer-guide a:hover svg { transform: translateX(3px); }
 .footer-hours h2 { display: flex; align-items: baseline; gap: .55rem; }
 .footer-hours small { font: 600 .7rem var(--font-sans); letter-spacing: .08em; color: var(--footer-brass); }
-.footer-hours dl div { display: flex; justify-content: space-between; gap: .65rem; padding-block: .48rem; border-bottom: 1px solid var(--footer-rule); }
+.footer-hours dl div { display: flex; justify-content: space-between; gap: .65rem; padding-block: .5rem; border-bottom: 1px solid var(--footer-rule); }
+.footer-hours dt { color: var(--footer-muted); }
 .footer-hours dd { color: var(--color-sandal); margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.footer-contact { display: flex; gap: .7rem; margin-top: 1.15rem; }
-.footer-contact svg { color: var(--footer-brass); margin-top: .25rem; }
-.footer-contact h3 { font: 600 .86rem var(--font-sans); color: var(--color-sandal); }
-.footer-contact a { color: var(--color-sandal); display: inline-block; padding-block: .24rem; font-weight: 700; text-decoration: none; }
-.footer-contact p, .footer-base span { color: #cfdbcd; font-size: .8rem; }
-.footer-band { background: #123226; border-top: 1px solid var(--footer-rule); }
-.footer-base { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding-block: 1rem; }
+
+/* how to reach the temple */
+.footer-contact { display: flex; gap: .7rem; margin-top: 1.2rem; }
+.footer-contact + .footer-contact { margin-top: .95rem; }
+.footer-contact svg { flex: none; color: var(--footer-brass); margin-top: .3rem; }
+.footer-contact h3 { font: 700 .72rem var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--footer-brass); }
+.footer-contact a, .footer-contact strong { color: var(--color-sandal); display: inline-block; padding-block: .22rem; font-weight: 700; font-size: 1rem; text-decoration: none; }
+.footer-contact p { color: var(--footer-muted); font-size: .8rem; line-height: 1.4; }
+.footer-contact a:hover, .footer-top:hover { color: var(--footer-brass); text-decoration: underline; text-underline-offset: .24em; }
+
+/* the base band */
+.footer-band { background: #210308; border-top: 1px solid var(--footer-rule); }
+.footer-base { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.4rem; padding-block: 1.05rem; }
 .footer-base > div { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1.2rem; }
 .footer-base .brand { color: var(--color-sandal); font-size: 1.04rem; }
-.footer-top { font-size: .84rem; min-height: 44px; }
-.festival-footer a:focus-visible { outline: 2px solid var(--color-sandal); outline-offset: 3px; }
-
 .footer-base .brand img { width: 42px; }
+.footer-base span, .footer-base small { color: var(--footer-muted); font-size: .8rem; }
+.footer-top { font-size: .84rem; min-height: 44px; }
+.festival-footer a:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 3px; }
 
 /* --- responsive ----------------------------------------------------------- */
 
-@media (max-width: 750px) {
-  .wrap { width: min(92%, 620px); }
+html:lang(ta) {
+  --font-sans: "Noto Serif Tamil", system-ui, sans-serif;
+  --font-display: "Noto Serif Tamil", Georgia, serif;
+}
+html:lang(ta) :is(.offer-tamil, .ritual-tamil, .ticket-festival span[lang="ta"]) { display: none; }
+html:lang(ta) :is(.brand, h1, h2, h3, .offer-name) { line-height: 1.45; letter-spacing: normal; }
+html:lang(ta) .festival-info { height: auto; min-height: 80px; }
+.language-switch {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  min-height: 40px; padding: .35rem .65rem; border: 1px solid #d8c8af; border-radius: 999px;
+  background: var(--color-sandal); color: var(--color-wine); font-size: .84rem; cursor: pointer;
+  animation: language-switch-highlight 2.5s ease-out;
+}
+@keyframes language-switch-highlight {
+  0%, 75% { background-color: #fae4af; border-color: #ab792b; box-shadow: 0 0 0 3px #bd8a1c38; }
+}
+.language-switch:hover { background: var(--color-cream); }
+@media (max-width: 1050px) {
   html { --header-height: 62px; }
   .header-row { gap: 8px; }
-  /* One line, always: the mark plus a name that shrinks with the viewport. */
-  .header-row .brand { flex: 1; min-width: 0; white-space: nowrap; font-size: clamp(.88rem, 3.4vw, 1.15rem); }
+  /* The temple name can wrap beside the language and booking controls. */
+  .header-row .brand { flex: 1; min-width: 0; white-space: normal; font-size: clamp(.88rem, 3.4vw, 1.15rem); }
   .header-row .brand img { width: clamp(27px, 7.5vw, 34.5px); }
   .header-links {
     display: none; position: absolute; inset: 100% 0 auto; padding: .4rem 4%; border: 0;
@@ -391,6 +465,18 @@ ul, ol { list-style: none; }
   .header-links a::after { display: none; }
   .menu-toggle { display: grid; place-items: center; width: 38px; height: 40px; color: var(--color-wine); }
   .site-header .button.wine { padding: .7em .95em; font-size: .86rem; }
+}
+@media (max-width: 480px) {
+  .header-row { width: 96%; gap: .25rem; }
+  .language-switch { padding-inline: .4rem; }
+  .language-switch svg, .header-cta svg { display: none; }
+  .header-row .brand { line-height: 1.3; }
+  .site-header .button.wine { padding-inline: .55rem; }
+  /* The Tamil label is long; keep the hero button inside a 320px screen. */
+  .hero-actions .button { padding-inline: 1.5em; font-size: 1rem; }
+}
+@media (max-width: 750px) {
+  .wrap { width: min(92%, 620px); }
   .hero { display: block; }
   .hero::after { display: none; }
   .hero-copy { padding-block: 1.6rem 1.9rem; background: linear-gradient(#470a15, #3a0811); }

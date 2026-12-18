@@ -162,7 +162,7 @@ export function printTicket(ticket: HTMLElement, reference: string): void {
     `position:fixed;left:-10000px;top:0;border:0;opacity:0;` +
     `width:${A4.width}px;height:${A4.height}px`
   frame.srcdoc =
-    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">` +
+    `<!DOCTYPE html><html lang="${document.documentElement.lang === 'ta' ? 'ta' : 'en'}"><head><meta charset="utf-8">` +
     `<title>${title}</title>${styles}<style>${PRINT_CSS}</style></head>` +
     `<body>${ticket.outerHTML}</body></html>`
 
