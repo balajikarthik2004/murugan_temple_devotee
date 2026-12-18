@@ -1,0 +1,86 @@
+# Devotee bookings
+
+The devotee site is a React front end and a thin same-origin proxy. **It keeps no
+database and holds no payment credentials.** Every booking goes to the admin service
+(`Backend/`), which prices it from the catalogue, opens the Razorpay order and verifies
+the payment. Set the Razorpay keys there, never here, and never behind a `VITE_` name —
+anything prefixed `VITE_` is compiled into the browser bundle.
+
+Node 22 or newer. `npm ci`, then `npm run dev`. The dev server, `vite preview` and
+`npm start` all mount the same proxy (`server/apiProxy.mjs`), so what you exercise
+locally is the code path that ships.
+
+## What is sold
+
+Three bookings, and nothing else:
+
+| Booking | Tamil | Price per devotee | When |
+| --- | --- | --- | --- |
+| Brahma Muhurtham | பிரம்ம முகூர்த்தம் | ₹1,501 | 4:00 – 6:00 AM |
+| Special Darshan | சிறப்பு தரிசனம் | ₹1,001 | 6:00 – 11:30 AM · 3:30 – 9:00 PM |
+| General Darshan | பொது தரிசனம் | ₹101 | all day |
+
+A booking is one of them times the number of devotees (up to 20), plus an optional
+donation. There are no add-ons. Free darshan is walk-up and is not booked here, so
+**every booking is paid for** — there is no instant-confirmation path.
+
+`shared/tickets.json` is the catalogue, and it is a byte-identical copy of the admin
+service's `src/catalogue/tickets.json`. Both price from the same file so a booking
+cannot cost one amount on the site and another in the service. Change a price in both
+places in the same release.
+
+**The site's prices are for display only.** The service prices every booking itself and
+ignores any `total`, `ticketPrice`, `price`, `status` or `paymentId` in the request body.
+
+## The flow
+
+The booking form opens as a popup over the festival page at `/#book`, and a receipt at
+`/#booking/<reference>`. `/#book/<catalogue-id>` preselects a booking; the older
+`/#book/event` and `/#book/darshan/brahma` links still land here. The popup is a plain
+overlay, not a native `<dialog>`, so Razorpay's checkout still paints above it.
+
+Three steps: choose a booking and how many devotees, give name/email/phone, then the
+donation ask on the way to payment.
+
+Each attempt carries a `requestKey` (a UUID). A retry of the same details reuses the
+key, and a unique index in the service is what stops a double booking; the same key with
+different details is refused.
+
+A payment is confirmed only by a signed callback whose order is then **re-read from
+Razorpay's authenticated API**, or by the webhook, which is used only to locate the
+booking. Returning to the site does not confirm anything.
+
+Once confirmed, the receipt shows a printable ticket with a QR code. The QR encodes the
+receipt URL, not the booking details, so a ticket printed last week shows a cancellation
+today. The devotee's name and phone live in `localStorage` on the device that booked —
+the public receipt deliberately carries no contact details, so that is the only way the
+ticket can show them.
+
+## Configuration and deployment
+
+Copy `.env.example` to `.env`:
+
+- `BOOKING_API_ORIGIN` — where the admin service is reachable **from this process**, not
+  from the browser. Defaults to `http://localhost:8080`.
+- `PORT` — the port this site is served on. Defaults to `3000`.
+
+That is the whole list. There is no `BOOKING_DB` and no `RAZORPAY_*` here.
+
+`npm run build && npm start`, behind an HTTPS reverse proxy. The proxy forwards only
+`/api/bookings*`; everything else is the static site. Rate limits belong at the public
+ingress as well as in the service. Static-only hosting will not work: the proxy is a
+running process.
+
+## Testing
+
+`npm test` runs the proxy's own suite (`server/apiProxy.test.mjs`) — what it forwards,
+what it refuses, and that it never leaks the browser's headers.
+
+The full journey is covered from `../e2e`: `npx playwright test` brings up the real
+backend, the real site and a stubbed gateway. `e2e/RAZORPAY-TEST.md` describes the
+manual pass with a Razorpay test card, including the three-way check that the receipt,
+the database row and the admin portal all agree.
+
+Note for anyone running the e2e suite: it serves `devotee/dist` through `vite preview`,
+so **run `npm run build` after changing anything here** or the tests will quietly
+exercise the previous bundle.

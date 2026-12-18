@@ -1,0 +1,63 @@
+﻿.darshan-panel { padding: calc(clamp(1.25rem, 2.5vw, 2rem) + 10px) 0 1rem; background: var(--color-sandal); }
+.darshan-wrap { width: min(92%, 1160px); margin-inline: auto; }
+.darshan-intro { position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; background: #412322; color: #fff8ec; }
+.darshan-heading { position: relative; width: 55%; padding: clamp(1.1rem, 2.6vw, 2rem); pointer-events: none; }
+.darshan-intro h2 { margin-top: .4rem; font-size: clamp(1.85rem, 3.3vw, 3rem); line-height: 1.12; color: inherit; letter-spacing: -.04em; }
+.darshan-date, .offer-hours, .darshan-booking a { display: inline-flex; align-items: center; gap: .45rem; }
+.darshan-date { color: #f4dcab; font-size: .88rem; }
+.darshan-aside { position: absolute; inset: 0 0 0 36%; }
+.darshan-photo { margin: 0; }
+.darshan-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 43%; }
+.darshan-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#412322,transparent 60%), linear-gradient(0deg,#201915bd,transparent 65%); }
+.darshan-photo figcaption { position: absolute; right: 6.7rem; bottom: .9rem; z-index: 1; max-width: 50%; color: white; font-size: .8rem; font-weight: 600; }
+.gallery-controls { position: absolute; right: .8rem; bottom: .55rem; display: flex; gap: .3rem; z-index: 1; }
+.gallery-controls button { display: grid; place-items: center; width: 36px; height: 36px; color: white; background: #2c241dd9; border: 1px solid #fff9; border-radius: 50%; cursor: pointer; }
+.gallery-controls button:hover { background: #534335; }
+.darshan-offers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; min-width: 0; margin: .85rem 0 0; padding: 0; border: 0; }
+.darshan-offer {
+  display: flex; flex-direction: column; min-width: 0; padding: .95rem 1.1rem .85rem;
+  background: #fffefa; border: 1px solid #d9d4c7; border-radius: 12px; color: #213f32; cursor: pointer;
+  transition: box-shadow .18s, border-color .18s;
+}
+.darshan-offer[data-featured] { background: linear-gradient(125deg,#fff2d3,#fffaf0 72%); border-color: #d4b77e; }
+.darshan-offer:hover { box-shadow: 0 4px 14px #3c302111; border-color: #948769; }
+.darshan-offer:has(:checked) { border-color: #256346; box-shadow: inset 0 0 0 1px #256346; }
+.darshan-offer:has(:focus-visible) { outline: 2px solid #256346; outline-offset: 3px; }
+.offer-top { display: flex; align-items: center; gap: .5rem; margin-bottom: .55rem; }
+[data-featured] .offer-top { color: #80550f; }
+.offer-top input { margin-left: auto; width: 18px; height: 18px; accent-color: #256346; }
+.offer-badge { font: 700 .7rem/1 var(--font-sans); text-transform: uppercase; letter-spacing: .07em; }
+.offer-name { font: 600 clamp(1.12rem,1.7vw,1.48rem)/1.2 var(--font-display); letter-spacing: -.025em; }
+.offer-tamil { margin-top: .18rem; color: #736653; font-size: .77rem; }
+.offer-benefit { padding-block: .45rem .65rem; color: #51584f; font-size: .9rem; line-height: 1.35; }
+.offer-stub { display: grid; gap: .22rem; margin-top: auto; border-top: 1px dashed #c6bcab; padding-top: .55rem; }
+.offer-hours { color: #49584d; font-size: .83rem; }
+.offer-hours svg { flex: none; }
+.offer-price { color: #665f55; font-size: .8rem; }
+.offer-price b { color: #243e30; font-size: 1.4rem; margin-right: .2rem; line-height: 1.2; }
+.darshan-booking { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .85rem 0; }
+.darshan-booking p { color: #635d52; font-size: .88rem; }
+.darshan-booking a { justify-content: center; min-height: 44px; gap: 1.1rem; padding: .55rem 1.2rem; color: white; background: #1d4c37; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.darshan-booking a:hover { background: #123526; }
+@media (max-width: 760px) {
+  .darshan-offers { grid-template-columns: 1fr; gap: .45rem; }
+  .darshan-offer { display: grid; grid-template-columns: 1fr auto; padding: .7rem .85rem; }
+  .offer-top { grid-column: 1 / -1; margin-bottom: .2rem; }
+  .offer-top svg { width: 18px; height: 18px; }
+  .offer-name, .offer-tamil, .offer-benefit { grid-column: 1; }
+  .offer-benefit { padding: .25rem 0 0; }
+  .offer-stub { grid-column: 2; grid-row: 2 / span 3; align-self: stretch; align-content: center; max-width: 9rem; margin: 0 0 0 .65rem; padding: 0 0 0 .65rem; border: 0; border-left: 1px dashed #c6bcab; }
+  .darshan-photo figcaption { display: none; }
+}
+@media (max-width: 480px) {
+  .darshan-heading { width: 75%; }
+  .darshan-intro h2 { max-width: 9em; }
+  .darshan-photo::after { background: linear-gradient(90deg,#412322,#412322c9 48%,#41232230); }
+  .gallery-controls { right: .45rem; }
+  .gallery-controls button { width: 30px; height: 30px; }
+  .darshan-offer { grid-template-columns: minmax(0,1fr) minmax(6.2rem, 33%); }
+  .offer-price b { display: block; }
+  .offer-hours { align-items: start; line-height: 1.25; }
+  .offer-hours svg { margin-top: .12rem; }
+  .darshan-booking { flex-direction: column-reverse; align-items: stretch; text-align: center; }
+}
