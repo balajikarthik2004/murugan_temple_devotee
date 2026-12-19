@@ -1,22 +1,34 @@
 import { useLanguage } from './Language'
 import { Booking, BookingReceipt } from './Booking'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUp, ArrowUpRight, CalendarDays, Languages, ChevronRight, MapPin, Menu, Phone, Ticket, X } from 'lucide-react'
-import { BannerVel, Flourish } from './Art'
-import { byId, chant, festivalCalendarUrl, highlights, programme } from './festival'
+import { ArrowUpRight, CalendarDays, Languages, MapPin, Menu, Phone, Ticket, X } from 'lucide-react'
+import { Flourish } from './Art'
+import { byId, highlights, MAX_PEOPLE, programme } from './festival'
 import { Darshan } from './Darshan'
 import { Modal } from './Modal'
-import hero from './assets/festival-small.png'
-import smallHero from './assets/festival-small.png'
-import visit from './assets/visit.webp'
+import hero from './assets/hero-thaipusam.jpg'
+import smallHero from './assets/hero-thaipusam.jpg'
+import visit from './assets/visit-hill.webp'
+import peacock from './assets/visit-peacock.webp'
 import organiser from './assets/organiser.svg'
 import templeEmblem from './assets/temple-emblem.png'
+import ritualLamp from './assets/ritual-lamp.png'
+import ritualTemple from './assets/ritual-temple.png'
+import abhishekamImg from './assets/abhishekam.webp'
+import kavadiImg from './assets/kavadi.png'
+import annadanamImg from './assets/annadanam.webp'
 
 const links = [['Programme', '#programme'], ['Rituals', '#rituals'], ['Visit', '#visit']] as const
 
 function Brand() {
   const { t } = useLanguage()
-  return <a className="brand" href="#top"><img src={templeEmblem} alt="" width="60" height="60" />{t("Azhagan Murugan Temple")}</a>
+  return <a className="brand" href="#top">
+    <img src={templeEmblem} alt="" width="44" height="44" />
+    <span className="brand-text">
+      <span className="brand-name">{t("Azhagan Murugan Temple")}</span>
+      <span className="brand-sub">{t("HOSUR")}</span>
+    </span>
+  </a>
 }
 
 function SectionHeading({ eyebrow, title, id, children }: { eyebrow: string; title: string; id: string; children?: ReactNode }) {
@@ -38,147 +50,191 @@ function Header() {
     <nav className="wrap header-row" aria-label={t("Main navigation")} onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
     }}>
-      <Brand />
+      <div className="header-brands">
+        <Brand />
+        <span className="header-divider" aria-hidden="true" />
+        <a className="header-organiser" href="https://omgofficial.com/" target="_blank" rel="noopener noreferrer" aria-label={t("Oh My God — Yours Spiritually")}>
+          <img src={organiser} alt={t("Oh My God — Yours Spiritually")} height="38" />
+        </a>
+      </div>
       <div id="nav-links" className={open ? 'header-links open' : 'header-links'}>
         {links.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{t(label)}</a>)}
       </div>
-      <button type="button" className="language-switch" onClick={toggleLanguage}
-        lang={language === 'en' ? 'ta' : 'en'} aria-label={language === 'en' ? 'தமிழுக்கு மாற்றவும்' : 'Switch to English'}>
-        <Languages size={16} aria-hidden="true" />{language === 'en' ? 'தமிழ்' : 'English'}
-      </button>
-      <a className="button wine header-cta" href="#programme" onClick={() => setOpen(false)}>
-        {t("Book Darshan")} <ChevronRight size={18} aria-hidden="true" />
-      </a>
-      <button type="button" className="menu-toggle" ref={toggle} aria-expanded={open} aria-controls="nav-links" aria-label={t(open ? 'Close menu' : 'Open menu')} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      <div className="header-actions">
+        <button type="button" className="language-switch" onClick={toggleLanguage}
+          lang={language === 'en' ? 'ta' : 'en'} aria-label={language === 'en' ? 'தமிழுக்கு மாற்றவும்' : 'Switch to English'}>
+          <Languages size={15} aria-hidden="true" />{language === 'en' ? 'தமிழ்' : 'English'}
+        </button>
+        <a className="button header-cta" href="#programme" onClick={() => setOpen(false)}>
+          {t("Book your darshan")}
+        </a>
+        <button type="button" className="menu-toggle" ref={toggle} aria-expanded={open} aria-controls="nav-links" aria-label={t(open ? 'Close menu' : 'Open menu')} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      </div>
     </nav>
   </header>
 }
 
-function BookLink({ children }: { children?: string }) {
-  const { t } = useLanguage()
-  return <a className="button gold" href="#programme">{children ?? t("Book your darshan")} <ChevronRight size={18} /></a>
-}
-
 function Hero() {
   const { t } = useLanguage()
-  return <>
-    <section className="hero" aria-labelledby="hero-title">
-      <img className="hero-photo" src={hero} srcSet={`${smallHero} 800w, ${hero} 1942w`} sizes="100vw" alt="" fetchPriority="high" width="1942" height="809" />
-      <div className="wrap hero-copy">
-        <p className="hero-tamil" lang="ta">தைப்பூசம் திருவிழா</p>
-        <h1 id="hero-title">{t("Thaipusam")} <span>2027</span></h1>
-        <p className="hero-lead">{t("A day of devotion at")}<br />{t("Azhagan Murugan Temple")}</p>
-        <p className="hero-date"><CalendarDays aria-hidden="true" />{t("22 January 2027")}</p>
-        <div className="hero-actions"><BookLink>{t("Book darshan")}</BookLink></div>
+  return <section className="hero" aria-labelledby="hero-title">
+    <img className="hero-photo" src={hero} srcSet={`${smallHero} 800w, ${hero} 1942w`} sizes="100vw" alt="" fetchPriority="high" width="1942" height="809" />
+    <div className="wrap hero-copy">
+      <p className="hero-tamil" lang="ta">தைப்பூசம் திருவிழா</p>
+      <h1 id="hero-title">{t("Thaipusam")} <span>2027</span></h1>
+      <p className="hero-lead">{t("Seek Murugan's blessings on his most sacred day. Book a timed darshan at Azhagan Murugan Temple and skip the festival queue.")}</p>
+      <div className="hero-actions">
+        <a className="button hero-btn-primary" href="#programme">
+          <span>{t("Book your darshan")}</span>
+          <span className="hero-btn-sep" aria-hidden="true" />
+          <span className="hero-btn-price">₹101</span>
+        </a>
+        <a className="button hero-btn-secondary" href="#rituals">
+          {t("Explore the programme")}
+        </a>
       </div>
-    </section>
+      <aside className="hero-info-card" aria-label={t("Festival information")}>
+        <div className="hero-info-item">
+          <span className="hero-info-icon hero-info-icon--calendar" aria-hidden="true">
+            <CalendarDays size={20} />
+          </span>
+          <div>
+            <p className="hero-info-label">{t("FESTIVAL DATE")}</p>
+            <strong className="hero-info-value"><time dateTime="2027-01-22">{t("Friday, 22 January 2027")}</time></strong>
+          </div>
+        </div>
+        <div className="hero-info-item">
+          <span className="hero-info-icon hero-info-icon--pin" aria-hidden="true">
+            <MapPin size={22} />
+          </span>
+          <div>
+            <p className="hero-info-label">{t("LOCATION")}</p>
+            <strong className="hero-info-value">{t("Sri Shiv Shakti Mandir")}</strong>
+            <small className="hero-info-sub">{t("Hosur, Tamil Nadu")}</small>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+}
 
-    <aside className="festival-info" aria-label={t("Festival information")}>
-      <div className="festival-detail">
-        <CalendarDays aria-hidden="true" />
-        <div><p>{t("Date")}</p><strong><time dateTime="2027-01-22">{t("Friday, 22 January 2027")}</time></strong>
-          <small>{t("Nadai thirappu 4:00 AM · Maha Abhishekam 12:30 PM")}</small></div>
-      </div>
-      <div className="festival-detail">
-        <MapPin aria-hidden="true" />
-        <div><p>{t("Location")}</p><strong>{t("Azhagan Malai, Hosur")}</strong>
-          <small>{t("Bagalur Road, opposite the new Municipality")}</small></div>
-      </div>
-      <div className="festival-detail">
-        <Phone aria-hidden="true" />
-        <div><p>{t("Tickets & seva enquiries")}</p><strong><a href="tel:+919789045678">+91 97890 45678</a></strong>
-          <small>{t("Temple office · 7 AM to 8 PM daily")}</small></div>
-      </div>
-    </aside>
-  </>
+const PROGRAMME_BADGES: Record<string, string> = {
+  '4:30 AM': 'Key Ritual',
+  '12:30 PM': 'Key Ritual',
+  '6:00 PM': "Don't miss",
+}
+
+const PROGRAMME_THUMBS: Record<string, string> = {
+  '4:00 AM': visit,
+  '4:30 AM': abhishekamImg,
+  '9:00 AM': templeEmblem,
+  '11:30 AM': abhishekamImg,
+  '12:00 PM': kavadiImg,
+  '12:30 PM': abhishekamImg,
+  '1:30 PM': visit,
+  '3:30 PM': templeEmblem,
+  '6:00 PM': abhishekamImg,
+  '9:00 PM': annadanamImg,
 }
 
 function Rituals() {
   const { t } = useLanguage()
-  return <section className="wrap section" id="rituals" aria-labelledby="rituals-title">
-    <SectionHeading eyebrow={t("On the day")} title={t("Experience Thaipusam")} id="rituals-title">
-      {t("Follow the kavadi procession, witness the offerings to Murugan and share a festival meal.")}
-    </SectionHeading>
-    <div className="ritual-grid" data-reveal>
-      {highlights.map(item => <article key={item.name} className="ritual-card">
-        <img src={item.image} alt={t(item.alt)} loading="lazy" />
-        <div className="ritual-copy"><p lang="ta" className="ritual-tamil">{item.tamil}</p><h3>{t(item.name)}</h3></div>
-      </article>)}
-    </div>
-    <details className="schedule" data-reveal>
-      <summary><span>{t("View full ritual programme")}</span><ChevronRight /></summary>
-      <ol>{programme.map(([time, title]) => <li key={time}><strong>{t(time)}</strong><span>{t(title)}</span></li>)}</ol>
-    </details>
-  </section>
+  return <>
+    <section className="wrap section" aria-labelledby="rituals-title">
+      <SectionHeading eyebrow={t("On the day")} title={t("Experience Thaipusam")} id="rituals-title">
+        {t("Follow the kavadi procession, witness the offerings to Murugan and share a festival meal.")}
+      </SectionHeading>
+      <div className="ritual-grid" data-reveal>
+        {highlights.map(item => <article key={item.name} className="ritual-card">
+          <img src={item.image} alt={t(item.alt)} loading="lazy" />
+          <div className="ritual-copy"><p lang="ta" className="ritual-tamil">{item.tamil}</p><h3>{t(item.name)}</h3></div>
+        </article>)}
+      </div>
+    </section>
+
+    <section className="programme-section" id="rituals" aria-labelledby="programme-title">
+      <img className="programme-lamp" src={ritualLamp} alt="" aria-hidden="true" />
+      <img className="programme-temple" src={ritualTemple} alt="" aria-hidden="true" />
+      <div className="wrap programme-wrap">
+        <h2 id="programme-title" className="programme-title" data-reveal>{t("Ritual Programme")}</h2>
+        <div className="programme-card" data-reveal>
+          <ol className="programme-list">
+            {programme.map(([time, title]) => {
+              const badge = PROGRAMME_BADGES[time]
+              const thumb = PROGRAMME_THUMBS[time] ?? templeEmblem
+              return (
+                <li key={time} className={badge ? 'programme-row is-highlighted' : 'programme-row'}>
+                  <span className="programme-time">{t(time)}</span>
+                  <span className="programme-node" aria-hidden="true"><span /></span>
+                  <img className="programme-thumb" src={thumb} alt="" width="38" height="38" loading="lazy" />
+                  <span className="programme-name">{t(title)}</span>
+                  {badge && <span className="programme-ribbon">{t(badge)}</span>}
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+      </div>
+    </section>
+  </>
 }
 
 function Visit() {
   const { t } = useLanguage()
   return <>
     <section className="visit" id="visit" aria-labelledby="visit-title">
-      <img src={visit} alt={t("Devotees approach the temple’s colorful gopuram beneath sunlit trees")} width={1672} height={941} loading="lazy" />
-      <div className="visit-copy" data-reveal>
-        <p className="eyebrow">{t("Before you come")}</p>
-        <h2 id="visit-title">{t("Plan your visit")}</h2>
-        <p>{t("Azhagan Murugan Temple stands on a hill overlooking Hosur. You’ll find it on Bagalur Road, opposite the municipal corporation office.")}</p>
-        <ul>
-          <li><CalendarDays aria-hidden="true" /><a href="#rituals">{t("View the festival programme")}</a></li>
-          <li><Ticket aria-hidden="true" /><a href="#programme">{t("Compare darshan timings and ticket prices")}</a></li>
-        </ul>
-        <strong className="location"><MapPin aria-hidden="true" />{t("Hosur, Tamil Nadu")}</strong>
+      <div className="wrap visit-grid">
+        <div className="visit-media" data-reveal>
+          <img src={visit} alt="" width={1280} height={883} loading="lazy" />
+        </div>
+        <div className="visit-copy" data-reveal>
+          <p className="eyebrow visit-eyebrow">{t("Before you come")}</p>
+          <h2 id="visit-title">{t("Plan your visit")}</h2>
+          <p>{t("Azhagan Murugan Temple stands on a hill overlooking Hosur. You’ll find it on Bagalur Road, opposite the municipal corporation office.")}</p>
+          <ul className="visit-links">
+            <li>
+              <span className="visit-icon" aria-hidden="true"><CalendarDays size={16} /></span>
+              <a href="#rituals">{t("View the festival programme")}</a>
+            </li>
+            <li>
+              <span className="visit-icon" aria-hidden="true"><Ticket size={16} /></span>
+              <a href="#programme">{t("Compare darshan timings and ticket prices")}</a>
+            </li>
+          </ul>
+          <strong className="location"><MapPin size={18} aria-hidden="true" />{t("Hosur, Tamil Nadu")}</strong>
+        </div>
       </div>
+      <img className="visit-peacock" src={peacock} alt="" loading="lazy" />
     </section>
 
-    <aside className="organiser" aria-label={t("Event organiser")}>
-      <div className="organiser-logo"><img src={organiser} alt={t("Oh My God — Yours Spiritually")} loading="lazy" /></div>
-      <div className="organiser-copy"><small>{t("Organised & powered by")}</small><strong>OH MY GOD</strong><p>{t("Divine experiences, thoughtfully connected")}</p></div>
-      <a href="https://omgofficial.com/" target="_blank" rel="noopener noreferrer">{t("Explore OMG")} <ArrowUpRight /></a>
-    </aside>
+    <div className="organiser-section">
+      <aside className="organiser" aria-label={t("Event organiser")}>
+        <div className="organiser-logo"><img src={organiser} alt={t("Oh My God — Yours Spiritually")} loading="lazy" /></div>
+        <div className="organiser-copy">
+          <small>{t("Organised & powered by")}</small>
+          <strong>OH MY GOD</strong>
+          <p>{t("Divine experiences, thoughtfully connected")}</p>
+        </div>
+        <a className="organiser-cta" href="https://omgofficial.com/" target="_blank" rel="noopener noreferrer">{t("Explore OMG")} <ArrowUpRight size={16} aria-hidden="true" /></a>
+      </aside>
+    </div>
   </>
 }
 
 function Footer() {
   const { t } = useLanguage()
   return <footer className="festival-footer" id="festival-guide">
-    <div className="wrap footer-grid">
-      <section className="footer-intro" aria-label={t("Festival date")}>
-        <div className="footer-festival">
-          <span className="footer-year"><span aria-hidden="true" />2027</span>
-          <h2>{t("Thaipusam")}<br /><i>{t("Thiruvizha")}</i></h2>
-          <time dateTime="2027-01-22">{t("Friday, 22 January 2027")}</time>
-          <a className="calendar-link" href={festivalCalendarUrl} target="_blank" rel="noopener noreferrer"><CalendarDays size={16} aria-hidden="true" />{t("Add to Google Calendar")}</a>
-        </div>
-        <p className="footer-chant"><span lang="ta">{chant.call}</span><small>{chant.callRoman}</small></p>
-      </section>
-      <nav aria-label={t("Festival guide")} className="footer-guide">
-        <h2>{t("Festival guide")}</h2>
-        <a href="#programme">{t("Book your darshan")} <ChevronRight size={15} aria-hidden="true" /></a>
-        <a href="#rituals">{t("Ritual programme")} <ChevronRight size={15} aria-hidden="true" /></a>
-        <a href="#visit">{t("Plan your visit")} <ChevronRight size={15} aria-hidden="true" /></a>
-      </nav>
-      <section className="footer-hours" aria-labelledby="footer-hours-title">
-        <h2 id="footer-hours-title">{t("Temple hours")} <small>{t("IST")}</small></h2>
-        <dl>
-          <div><dt>{t("Morning")}</dt><dd>{t("4:00 AM – 1:30 PM")}</dd></div>
-          <div><dt>{t("Evening")}</dt><dd>{t("3:30 PM – 9:00 PM")}</dd></div>
-        </dl>
-        <div className="footer-contact">
-          <Phone size={17} aria-hidden="true" />
-          <div><h3>{t("Temple office")}</h3><a href="tel:+919789045678">+91 97890 45678</a><p>{t("Daily, 7 AM – 8 PM")}</p></div>
-        </div>
-        <div className="footer-contact">
-          <MapPin size={17} aria-hidden="true" />
-          <div><h3>{t("Location")}</h3><strong>{t("Azhagan Malai, Hosur")}</strong><p>{t("Bagalur Road, opposite the new Municipality")}</p></div>
-        </div>
-      </section>
-    </div>
-    <div className="footer-band">
-      <div className="wrap footer-base">
-        <div><Brand /><span>{t("Azhagan Malai, Hosur, Tamil Nadu")}</span></div>
-        <div>
-          <small>© 2027 {t("Azhagan Murugan Temple")}</small>
-          <a className="footer-top" href="#top">{t("Back to top")} <ArrowUp size={15} aria-hidden="true" /></a>
-        </div>
+    <div className="wrap">
+      <div className="footer-row">
+        <Brand />
+        <nav className="footer-guide" aria-label={t("Festival guide")}>
+          <a href="#programme">{t("Book your darshan")}</a>
+          <a href="#rituals">{t("Ritual programme")}</a>
+          <a href="#visit">{t("Plan your visit")}</a>
+        </nav>
+      </div>
+      <div className="footer-base">
+        <small>© 2027 {t("Azhagan Murugan Temple")}</small>
+        <a href="tel:+919789045678"><Phone size={14} aria-hidden="true" />{t("Temple office")} <bdi>+91 97890 45678</bdi></a>
       </div>
     </div>
   </footer>
@@ -222,6 +278,7 @@ export default function App() {
 
   const [route, ...rest] = fragment.split('/')
   const ticket = route === 'book' ? rest.map(byId).find(Boolean) : undefined
+  const initialPeople = route === 'book' && rest[1] ? Math.min(MAX_PEOPLE, Math.max(1, Math.floor(Number(rest[1])) || 1)) : 1
   useEffect(() => {
     if (route === 'book' && !ticket) location.replace('#programme')
   }, [route, ticket])
@@ -235,22 +292,13 @@ export default function App() {
       <Darshan />
       <Rituals />
       <Visit />
-      <section className="final-cta">
-        <BannerVel />
-        <div>
-          <p className="eyebrow">{t("Join us on 22 January")}</p>
-          <h2>{t("Ready for Thaipusam?")}</h2>
-          <p>{t("Brahma Muhurtham, Special Darshan or General Darshan")}</p>
-        </div>
-        <BookLink />
-      </section>
     </main>
     <Footer />
 
     {(ticket || receipt) && <Modal labelledBy="booking-title" locked={locked} dismissOnBackdrop={receipt} onClose={close}>
       {receipt
         ? <BookingReceipt key={rest[0]} id={rest[0]} onClose={close} onBusy={setLocked} />
-        : ticket && <Booking key={fragment} ticket={ticket} onClose={close} onBusy={setLocked} />}
+        : ticket && <Booking key={fragment} ticket={ticket} initialPeople={initialPeople} onClose={close} onBusy={setLocked} />}
     </Modal>}
   </div>
 }

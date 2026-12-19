@@ -90,10 +90,10 @@ function Rail({ step }: { step: number }) {
 
 let checkoutIntent: string | undefined
 
-export function Booking({ ticket, onClose, onBusy }: { ticket: Item } & Shared) {
+export function Booking({ ticket, initialPeople = 1, onClose, onBusy }: { ticket: Item; initialPeople?: number } & Shared) {
   const { t } = useLanguage()
   const [step, setStep] = useState(0)
-  const [count, setCount] = useState('1')
+  const [count, setCount] = useState(String(initialPeople))
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')

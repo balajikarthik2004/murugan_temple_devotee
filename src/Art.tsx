@@ -1,4 +1,4 @@
-﻿
+
 export function BannerVel() {
   return <svg className="cta-vel" aria-hidden="true" viewBox="0 0 52 160" fill="none">
     <path d="M24 58h4v96l-2 5-2-5Z" fill="#c49242" />
@@ -102,6 +102,63 @@ export function TempleSkyline({ className }: { className?: string }) {
     {tower(212, 0.78, 'c')}
     <path d="M0 95h300" strokeWidth="1.2" />
   </svg>
+}
+
+export function PeacockVel({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 220 320" fill="none" aria-hidden="true">
+      {/* Subtle mandala halo */}
+      <g opacity="0.22" stroke="#d5a84b" strokeWidth="1">
+        <circle cx="105" cy="72" r="56" strokeDasharray="3 4" />
+        <circle cx="105" cy="72" r="44" />
+        <circle cx="105" cy="72" r="32" strokeDasharray="2 3" />
+      </g>
+      {/* Golden Vel */}
+      <defs>
+        <linearGradient id="velGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fbe39d" />
+          <stop offset="50%" stopColor="#d99f2b" />
+          <stop offset="100%" stopColor="#9c6a12" />
+        </linearGradient>
+        <linearGradient id="peacockBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0f78b8" />
+          <stop offset="100%" stopColor="#0a4a7a" />
+        </linearGradient>
+        <linearGradient id="peacockTail" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#1c8b68" />
+          <stop offset="100%" stopColor="#0e5b44" />
+        </linearGradient>
+      </defs>
+      <rect x="102" y="88" width="6" height="214" rx="3" fill="url(#velGold)" />
+      <ellipse cx="105" cy="303" rx="6" ry="4" fill="#b77e1d" />
+      <path d="M105 16C98 38 78 55 78 72c0 13 11 22 27 26 16-4 27-13 27-26 0-17-20-34-27-56Z" fill="url(#velGold)" stroke="#fff0bd" strokeWidth="1.5" />
+      <path d="M105 26v66" stroke="#fff3c9" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M90 88h30l-5 7h-20z" fill="#c78d22" />
+      {/* Peacock silhouette perched beside Vel */}
+      <path d="M110 170c22 6 38 28 38 58 0 34-18 62-44 76 6-18 2-40-10-58-10-16-4-44 16-76Z" fill="url(#peacockTail)" />
+      <path d="M114 148c18 14 26 38 20 64-5 20-20 34-34 42 4-16 0-34-8-48-8-14-4-38 22-58Z" fill="#17946e" opacity="0.85" />
+      {/* Feather eyes */}
+      <g>
+        <circle cx="128" cy="212" r="7" fill="#e6b645" />
+        <circle cx="128" cy="212" r="4" fill="#0d4f8b" />
+        <circle cx="115" cy="242" r="7.5" fill="#e6b645" />
+        <circle cx="115" cy="242" r="4.2" fill="#0d4f8b" />
+        <circle cx="134" cy="256" r="6.5" fill="#e6b645" />
+        <circle cx="134" cy="256" r="3.6" fill="#0d4f8b" />
+        <circle cx="96" cy="270" r="6.5" fill="#e6b645" />
+        <circle cx="96" cy="270" r="3.6" fill="#0d4f8b" />
+      </g>
+      {/* Peacock neck & head */}
+      <path d="M112 158c-2-18 4-36 16-46 8-6 18-3 18 5 0 6-6 10-12 12-6 2-8 12-6 24 2 10-14 16-16 5Z" fill="url(#peacockBody)" />
+      <path d="M144 114l8 2-7 4z" fill="#e6b645" />
+      <circle cx="140" cy="113" r="1.8" fill="#ffffff" />
+      {/* Crest */}
+      <path d="M134 106l-3-8m6 7l1-9m4 10l4-7" stroke="#0f78b8" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="131" cy="98" r="1.8" fill="#e6b645" />
+      <circle cx="138" cy="96" r="1.8" fill="#e6b645" />
+      <circle cx="146" cy="99" r="1.8" fill="#e6b645" />
+    </svg>
+  )
 }
 
 /** A small gold spray for the corners of the darshan panel. */
