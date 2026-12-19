@@ -5,7 +5,7 @@ import {
   Minus, Phone, Plus, RefreshCw, ShieldCheck, Ticket, UsersRound, X,
 } from 'lucide-react'
 import {
-  byId, festivalCalendarUrl, DONATIONS, MAX_PEOPLE, type Ticket as Item,
+  byId, festivalCalendarUrl, DONATIONS, isFamilyTicket, maxPeopleFor, priceFor, slotFor, type Ticket as Item,
 } from './festival'
 import bookingVel from './assets/booking-vel.webp'
 import { pay } from './razorpay'
@@ -22,6 +22,7 @@ import './booking.css'
 type Receipt = {
   reference: string; ticket: string; ticketName: string
   people: number; donation: number; total: number
+  slot?: { id: string; label: string; time: string } | null
   status: 'confirmed' | 'pending' | 'cancelled'
   order?: { id: string; key: string }
 }
@@ -90,10 +91,14 @@ function Rail({ step }: { step: number }) {
 
 let checkoutIntent: string | undefined
 
-export function Booking({ ticket, initialPeople = 1, onClose, onBusy }: { ticket: Item; initialPeople?: number } & Shared) {
+export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBusy }: { ticket: Item; initialPeople?: number; initialSlot?: string } & Shared) {
   const { t } = useLanguage()
   const [step, setStep] = useState(0)
-  const [count, setCount] = useState(String(initialPeople))
+  const maxPeople = maxPeopleFor(ticket)
+  const family = isFamilyTicket(ticket)
+  const [count, setCount] = useState(String(Math.min(initialPeople, maxPeople)))
+  const [slotId, setSlotId] = useState(slotFor(ticket, initialSlot)?.id)
+  const slot = slotFor(ticket, slotId)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -106,10 +111,11 @@ export function Booking({ ticket, initialPeople = 1, onClose, onBusy }: { ticket
   const heading = useRef<HTMLHeadingElement>(null)
 
   // Always send a usable number, whatever is half-typed in the field.
-  const people = Math.min(MAX_PEOPLE, Math.max(1, Math.floor(Number(count)) || 1))
+  const people = Math.min(maxPeople, Math.max(1, Math.floor(Number(count)) || 1))
   const rupees = Number(amount)
   const donation = amount && rupees > 0 ? Math.round(rupees * 100) : 0
-  const total = ticket.price * 100 * people + donation
+  const ticketTotal = priceFor(ticket, people) * 100
+  const total = ticketTotal + donation
   const panel = PANEL[step]
 
   useEffect(() => { onBusy(busy); return () => onBusy(false) }, [busy, onBusy])
@@ -133,6 +139,7 @@ export function Booking({ ticket, initialPeople = 1, onClose, onBusy }: { ticket
     const data = {
       ticket: ticket.id,
       people,
+      ...(slot ? { slot: slot.id } : {}),
       name: name.trim(), email: email.trim(), phone: phone.trim(),
       donation,
     }
@@ -177,15 +184,24 @@ export function Booking({ ticket, initialPeople = 1, onClose, onBusy }: { ticket
           </h3>
 
           {step === 0 && <>
+            {ticket.slots && <div className="slot-row" role="radiogroup" aria-label={t("Choose a time slot")}>
+              {ticket.slots.map(option => {
+                const on = slot?.id === option.id
+                return <button type="button" role="radio" aria-checked={on} key={option.id}
+                  className={on ? 'chosen' : undefined} onClick={() => setSlotId(option.id)}>
+                  <Clock3 size={14} aria-hidden="true" /><b>{t(option.label)}</b><small>{t(option.time)}</small>
+                </button>
+              })}
+            </div>}
             <div className="count-row">
               <span className="count-label"><UsersRound size={15} aria-hidden="true" />{t("How many devotees?")}</span>
               <div className="stepper">
                 <button type="button" onClick={() => setCount(String(people - 1))} disabled={people <= 1} aria-label={t("One devotee fewer")}><Minus size={15} /></button>
-                <input type="number" inputMode="numeric" min="1" max={MAX_PEOPLE} step="1" value={count}
+                <input type="number" inputMode="numeric" min="1" max={maxPeople} step="1" value={count}
                   aria-label={t("Number of devotees")} onChange={field => setCount(field.target.value)} onBlur={() => setCount(String(people))} />
-                <button type="button" onClick={() => setCount(String(people + 1))} disabled={people >= MAX_PEOPLE} aria-label={t("One devotee more")}><Plus size={15} /></button>
+                <button type="button" onClick={() => setCount(String(people + 1))} disabled={people >= maxPeople} aria-label={t("One devotee more")}><Plus size={15} /></button>
               </div>
-              <small>{t("Up to")} {MAX_PEOPLE} {t("per booking")}</small>
+              <small>{t("Up to")} {maxPeople} {t(family ? "per ticket" : "per booking")}</small>
             </div>
             <div className="booking-fields">
               <label className="field wide"><span className="field-label">{t("Full name")}</span>
@@ -237,11 +253,13 @@ export function Booking({ ticket, initialPeople = 1, onClose, onBusy }: { ticket
           <h3>{t(label(ticket))}</h3>
           <ul className="summary-facts">
             <li><CalendarDays size={13} aria-hidden="true" />{t("Fri, 22 January 2027")}</li>
-            {ticket.time && <li><Clock3 size={13} aria-hidden="true" />{t(ticket.time)} {t("IST")}</li>}
+            {slot
+              ? <li><Clock3 size={13} aria-hidden="true" />{t(slot.label)} · {t(slot.time)}</li>
+              : ticket.time && <li><Clock3 size={13} aria-hidden="true" />{t(ticket.time)} {t("IST")}</li>}
             <li><UsersRound size={13} aria-hidden="true" />{people} {t(people === 1 ? 'devotee' : 'devotees')}</li>
           </ul>
           <dl>
-            <div><dt>{t(label(ticket))}{people > 1 && ' × ' + people}</dt><dd>{money(ticket.price * 100 * people)}</dd></div>
+            <div><dt>{t(label(ticket))}{family ? ' · ' + t('Family ticket') : people > 1 && ' × ' + people}</dt><dd>{money(ticketTotal)}</dd></div>
             {donation > 0 && <div><dt>{t("Donation")}</dt><dd>{money(donation)}</dd></div>}
             <div className="summary-total"><dt>{t("Total")}</dt><dd>{money(total)}</dd></div>
           </dl>
@@ -351,7 +369,14 @@ function TicketCard({
               <dt>{t("Date")}</dt>
               <dd>{t("Friday, 22 January 2027")}</dd>
             </div>
-            {item?.time && (
+            {receipt.slot ? (
+              <div>
+                <dt>{t("Entry")}</dt>
+                <dd>
+                  <span className="ticket-time">{t(receipt.slot.label)}{receipt.slot.time && <> · {t(receipt.slot.time)}</>}</span>
+                </dd>
+              </div>
+            ) : item?.time && (
               <div>
                 <dt>{t("Entry")}</dt>
                 <dd>
@@ -509,7 +534,9 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
           : receipt &&
             <dl className="receipt-detail">
               <div><dt>{t("Booking")}</dt><dd>{t(item ? item.name : receipt.ticketName)}</dd></div>
-              {item?.time && <div><dt>{t("Entry")}</dt><dd>{t(item.time)} {t("IST")}</dd></div>}
+              {receipt.slot
+                ? <div><dt>{t("Entry")}</dt><dd>{t(receipt.slot.label)}{receipt.slot.time && <> · {t(receipt.slot.time)}</>}</dd></div>
+                : item?.time && <div><dt>{t("Entry")}</dt><dd>{t(item.time)} {t("IST")}</dd></div>}
               <div><dt>{t("Devotees")}</dt><dd>{receipt.people}</dd></div>
               <div><dt>{t("Date")}</dt><dd>{t("22 January 2027")}</dd></div>
               {receipt.donation > 0 && <div><dt>{t("Donation")}</dt><dd>{money(receipt.donation)}</dd></div>}

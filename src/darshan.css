@@ -119,14 +119,20 @@
   display: flex;
   align-items: flex-start;
   gap: .6rem;
-  padding: .85rem .85rem .35rem;
+  padding: .7rem .8rem .25rem;
   background: #fdf3ee;
   border-radius: 10px 10px 0 0;
 }
 .offer-head-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #f0dcc0;
   color: #b58324;
   flex: none;
-  margin-top: 2px;
 }
 .offer-head-titles {
   flex: 1;
@@ -139,6 +145,15 @@
   font-weight: 700;
   line-height: 1.2;
   color: #3d1216;
+}
+.offer-subtitle {
+  display: block;
+  margin-top: .2rem;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #a2741c;
 }
 .offer-tamil {
   display: block;
@@ -161,7 +176,7 @@
 
 .offer-card-body {
   flex: 1;
-  padding: .35rem .85rem 1.15rem;
+  padding: .3rem .8rem .8rem;
   background: #fdf3ee;
   border-radius: 0 0 10px 10px;
   display: flex;
@@ -173,6 +188,83 @@
   color: #5b4840;
   margin-bottom: .95rem;
 }
+.offer-badge {
+  align-self: flex-start;
+  margin-bottom: .5rem;
+  padding: .18rem .55rem;
+  border-radius: 999px;
+  background: #fbe9c2;
+  border: 1px solid #ecd093;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #7a4f0c;
+}
+.offer-includes {
+  list-style: none;
+  margin: 0 0 .7rem;
+  padding: 0;
+  display: grid;
+  gap: .3rem;
+}
+.offer-includes li {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  font-size: .85rem;
+  line-height: 1.35;
+  color: #4a3830;
+}
+.offer-includes svg {
+  flex: none;
+  margin-top: 1px;
+  padding: 2px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: #e9f3e7;
+  color: #2f7a3a;
+}
+
+/* Brahma Muhurtham: two selectable slots */
+.offer-slot-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  margin-top: auto;
+}
+.slot-option {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem .6rem;
+  border-radius: 10px;
+  border: 1px solid #ead094;
+  background: #fffaf0;
+  color: #4a2a0b;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.slot-option svg { color: #9e6b14; flex: none; }
+.slot-option:hover { border-color: #c59b43; }
+.slot-option:focus-visible { outline: 2px solid #820f2b; outline-offset: 2px; }
+.slot-option-text { display: grid; min-width: 0; }
+.slot-option-text b {
+  font-size: .78rem;
+  font-weight: 700;
+  color: #3a1c08;
+}
+.slot-option-text small {
+  font-size: .72rem;
+  color: #6b584b;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.slot-option.is-on {
+  background: linear-gradient(90deg, #fff3d6, #f7e3b0);
+  border-color: #b58324;
+  box-shadow: inset 0 0 0 1px #b58324;
+}
+
 .offer-slots {
   display: grid;
   gap: .5rem;
@@ -182,7 +274,7 @@
   display: flex;
   align-items: center;
   gap: .45rem;
-  padding: .46rem .85rem;
+  padding: .36rem .8rem;
   border-radius: 999px;
   background: linear-gradient(90deg, #fff8e6, #f7e3b0);
   border: 1px solid #ead094;
@@ -213,7 +305,22 @@
 }
 
 .offer-card-foot {
-  padding: .85rem .85rem .45rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .6rem .8rem .35rem;
+}
+.offer-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  background: #f3ece4;
+  font-size: .72rem;
+  font-weight: 600;
+  color: #5b4840;
 }
 .offer-price {
   display: inline-flex;
@@ -224,7 +331,7 @@
   font-weight: 500;
 }
 .offer-price b {
-  font-size: 1.7rem;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.1;
   color: #1f2d52;
@@ -240,10 +347,19 @@
 }
 .darshan-offer.is-selected .offer-card-head {
   background: transparent;
-  padding: .65rem .75rem .75rem;
+  padding: .5rem .7rem .55rem;
 }
 .darshan-offer.is-selected .offer-head-icon {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(244, 196, 48, 0.45);
   color: #f4c430;
+}
+.darshan-offer.is-selected .offer-subtitle {
+  color: #f4c430;
+}
+.darshan-offer.is-selected .offer-cap {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 .darshan-offer.is-selected .offer-name {
   color: #ffffff;
@@ -255,11 +371,11 @@
 .darshan-offer.is-selected .offer-card-body {
   background: #ffffff;
   border-radius: 10px;
-  padding: .9rem .85rem 1.15rem;
+  padding: .7rem .8rem .8rem;
   color: #3d1216;
 }
 .darshan-offer.is-selected .offer-card-foot {
-  padding: .85rem .75rem .45rem;
+  padding: .6rem .7rem .35rem;
 }
 .darshan-offer.is-selected .offer-price {
   color: rgba(255, 255, 255, 0.8);
@@ -275,8 +391,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem 1.75rem;
-  margin-top: .9rem;
-  padding: .9rem 1.25rem;
+  margin-top: .75rem;
+  padding: .7rem 1.25rem;
   background: #ffffff;
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(45, 22, 10, 0.05);
@@ -330,6 +446,17 @@
   padding-left: 1.5rem;
   border-left: 1px solid #ebe2d5;
   margin-right: auto;
+}
+.summary-hint {
+  font-style: normal;
+  font-weight: 500;
+  color: #9a6a1c;
+}
+.summary-meta {
+  display: block;
+  margin-top: .1rem;
+  font-size: .8rem;
+  color: #6b5a52;
 }
 .summary-value {
   display: block;

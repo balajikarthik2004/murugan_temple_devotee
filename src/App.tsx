@@ -298,7 +298,7 @@ export default function App() {
     {(ticket || receipt) && <Modal labelledBy="booking-title" locked={locked} dismissOnBackdrop={receipt} onClose={close}>
       {receipt
         ? <BookingReceipt key={rest[0]} id={rest[0]} onClose={close} onBusy={setLocked} />
-        : ticket && <Booking key={fragment} ticket={ticket} initialPeople={initialPeople} onClose={close} onBusy={setLocked} />}
+        : ticket && <Booking key={fragment} ticket={ticket} initialPeople={initialPeople} initialSlot={route === 'book' ? rest[2] : undefined} onClose={close} onBusy={setLocked} />}
     </Modal>}
   </div>
 }

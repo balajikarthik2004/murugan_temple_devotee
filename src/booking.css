@@ -160,6 +160,20 @@
 .count-label svg { color: var(--color-gold); }
 .count-row small { margin-left: auto; font-size: .76rem; color: var(--color-ink-soft); }
 
+/* Time slot choice for bookings that offer more than one (Brahma Muhurtham). */
+.slot-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .55rem; }
+.slot-row button {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .45rem;
+  padding: .55rem .75rem; border-radius: 12px; border: 0; text-align: left; cursor: pointer;
+  background: #fffaf0; box-shadow: 0 0 0 1px #e8d8bf; color: var(--color-ink, #2b1b17);
+  transition: box-shadow .15s, background .15s;
+}
+.slot-row button svg { grid-row: span 2; color: var(--color-gold); }
+.slot-row button b { font: 700 .85rem var(--font-sans); }
+.slot-row button small { font-size: .74rem; color: var(--color-ink-soft); }
+.slot-row button:hover { box-shadow: 0 0 0 1px #c09a5c; }
+.slot-row button.chosen { background: #fff3d6; box-shadow: 0 0 0 2px #b58324; }
+
 /* On a phone the three booking cards stack, and stacked cards are tall. Below
    this width they take a compact row shape — marker, name, price — which is
    what keeps step one inside a small screen without hiding anything. */

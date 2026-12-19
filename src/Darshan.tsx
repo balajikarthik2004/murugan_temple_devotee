@@ -1,18 +1,16 @@
 import { useLanguage } from './Language'
 import { useState } from 'react'
 import {
-  ArrowRight, Clock3, Flower2, Headphones, Info, Landmark, Minus, Moon, Plus, Sunrise, UsersRound,
+  ArrowRight, Check, Clock3, Flame, Flower2, Headphones, Info, Landmark, Minus, Moon, Plus, Sparkles, Sunrise, UsersRound,
+  type LucideIcon,
 } from 'lucide-react'
-import { bookings, MAX_PEOPLE } from './festival'
+import { bookings, isFamilyTicket, maxPeopleFor, priceFor, slotFor, type Ticket } from './festival'
 import './darshan.css'
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
-const BLURB: Record<string, string> = {
-  brahma: 'Darshan in the dawn hour, with archanai in your name.',
-  special: 'A separate line, morning or evening, with archanai in your name.',
-  general: 'Festival-day entry for the whole day, annadanam included.',
-}
+const ICON: Record<string, LucideIcon> = { brahma: Sunrise, homam: Flame, special: Sparkles }
+const BADGE: Record<string, string> = { brahma: 'Family ticket', homam: 'Includes Special Darshan' }
 
 function renderTimeSlots(time: string, t: (s: string) => string) {
   const parts = time.split('·').map(p => p.trim()).filter(Boolean)
@@ -44,12 +42,21 @@ function renderTimeSlots(time: string, t: (s: string) => string) {
 
 export function Darshan() {
   const { t } = useLanguage()
-  const [selected, setSelected] = useState('special')
+  const [selected, setSelected] = useState(bookings[0]?.id ?? '')
+  const [slots, setSlots] = useState<Record<string, string>>({})
   const [devotees, setDevotees] = useState(1)
 
   const activeTicket = bookings.find(b => b.id === selected) ?? bookings[0]
-  const totalAmount = activeTicket.price * devotees
-  const bookingHref = devotees > 1 ? `#book/${selected}/${devotees}` : `#book/${selected}`
+  const maxPeople = maxPeopleFor(activeTicket)
+  const people = Math.min(devotees, maxPeople)
+  const activeSlot = slotFor(activeTicket, slots[activeTicket.id])
+  const totalAmount = priceFor(activeTicket, people)
+  const bookingHref = `#book/${selected}/${people}` + (activeSlot ? `/${activeSlot.id}` : '')
+
+  function choose(ticket: Ticket) {
+    setSelected(ticket.id)
+    setDevotees(d => Math.min(d, maxPeopleFor(ticket)))
+  }
 
   return (
     <section className="darshan-panel" id="programme" aria-labelledby="darshan-title">
@@ -83,7 +90,10 @@ export function Darshan() {
             <legend className="sr-only">{t("Choose your ticket type")}</legend>
             {bookings.map(ticket => {
               const isSelected = selected === ticket.id
-              const Icon = isSelected ? Flower2 : UsersRound
+              const Icon = ICON[ticket.id] ?? Flower2
+              const family = isFamilyTicket(ticket)
+              const unitLabel = family ? t('Ticket') : t('Person')
+              const chosenSlot = slotFor(ticket, slots[ticket.id])
               return (
                 <label
                   key={ticket.id}
@@ -95,14 +105,15 @@ export function Darshan() {
                     name="darshan-ticket"
                     value={ticket.id}
                     checked={isSelected}
-                    onChange={() => setSelected(ticket.id)}
-                    aria-label={t(ticket.name) + ', ' + currency.format(ticket.price) + ' ' + t('Person')}
+                    onChange={() => choose(ticket)}
+                    aria-label={t(ticket.name) + ', ' + currency.format(ticket.price) + ' / ' + unitLabel}
                   />
 
                   <div className="offer-card-head">
-                    <Icon className="offer-head-icon" size={22} strokeWidth={1.7} aria-hidden="true" />
+                    <span className="offer-head-icon" aria-hidden="true"><Icon size={20} strokeWidth={1.8} /></span>
                     <div className="offer-head-titles">
                       <strong className="offer-name">{t(ticket.name)}</strong>
+                      {ticket.subtitle && <span className="offer-subtitle">{t(ticket.subtitle)}</span>}
                       {isSelected && ticket.tamil && (
                         <span className="offer-tamil" lang="ta">{ticket.tamil}</span>
                       )}
@@ -111,16 +122,51 @@ export function Darshan() {
                   </div>
 
                   <div className="offer-card-body">
-                    <p className="offer-benefit">{t(BLURB[ticket.id])}</p>
-                    <div className="offer-slots">
-                      {renderTimeSlots(ticket.time ?? '', t)}
-                    </div>
+                    {BADGE[ticket.id] && <span className="offer-badge">{t(BADGE[ticket.id])}</span>}
+                    {ticket.benefits && (
+                      <ul className="offer-includes">
+                        {ticket.benefits.map(item => (
+                          <li key={item}><Check size={14} strokeWidth={2.6} aria-hidden="true" />{t(item)}</li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {ticket.slots ? (
+                      <div className="offer-slot-choice" role="radiogroup" aria-label={t("Choose a time slot")}>
+                        {ticket.slots.map(slot => {
+                          const on = chosenSlot?.id === slot.id
+                          return (
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              key={slot.id}
+                              className={on ? 'slot-option is-on' : 'slot-option'}
+                              onClick={() => { choose(ticket); setSlots(s => ({ ...s, [ticket.id]: slot.id })) }}
+                            >
+                              {slot.id === 'anytime' ? <Clock3 size={14} aria-hidden="true" /> : <Sunrise size={14} aria-hidden="true" />}
+                              <span className="slot-option-text">
+                                <b>{t(slot.label)}</b>
+                                <small>{t(slot.time)}</small>
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    ) : (
+                      <div className="offer-slots">
+                        {renderTimeSlots(ticket.time ?? '', t)}
+                      </div>
+                    )}
                   </div>
 
                   <div className="offer-card-foot">
                     <span className="offer-price">
-                      <b>{currency.format(ticket.price)}</b> / <span>{t("Person")}</span>
+                      <b>{currency.format(ticket.price)}</b> / <span>{unitLabel}</span>
                     </span>
+                    {family && ticket.maxPeople && (
+                      <span className="offer-cap"><UsersRound size={13} aria-hidden="true" />{t("Max")} {ticket.maxPeople}</span>
+                    )}
                   </div>
                 </label>
               )
@@ -129,22 +175,25 @@ export function Darshan() {
 
           <div className="darshan-summary-bar">
             <div className="summary-devotees">
-              <span className="summary-label" id="devotee-count-label">{t("Devotees")}</span>
+              <span className="summary-label" id="devotee-count-label">
+                {t("Devotees")}
+                {isFamilyTicket(activeTicket) && <em className="summary-hint"> · {t("max")} {maxPeople} {t("per ticket")}</em>}
+              </span>
               <div className="devotee-stepper" role="group" aria-labelledby="devotee-count-label">
                 <button
                   type="button"
                   aria-label={t("Decrease devotees")}
-                  disabled={devotees <= 1}
-                  onClick={() => setDevotees(d => Math.max(1, d - 1))}
+                  disabled={people <= 1}
+                  onClick={() => setDevotees(Math.max(1, people - 1))}
                 >
                   <Minus size={14} aria-hidden="true" />
                 </button>
-                <span className="devotee-count" aria-live="polite">{devotees}</span>
+                <span className="devotee-count" aria-live="polite">{people}</span>
                 <button
                   type="button"
                   aria-label={t("Increase devotees")}
-                  disabled={devotees >= MAX_PEOPLE}
-                  onClick={() => setDevotees(d => Math.min(MAX_PEOPLE, d + 1))}
+                  disabled={people >= maxPeople}
+                  onClick={() => setDevotees(Math.min(maxPeople, people + 1))}
                 >
                   <Plus size={14} aria-hidden="true" />
                 </button>
@@ -154,8 +203,11 @@ export function Darshan() {
             <div className="summary-selection">
               <span className="summary-label">{t("Your Darshan")}</span>
               <strong className="summary-value">
-                {t(activeTicket.name)} · {t("22 Jan")}
+                {t(activeTicket.name)}
               </strong>
+              <span className="summary-meta">
+                {activeSlot ? `${t(activeSlot.label)} · ${t(activeSlot.time)}` : t(activeTicket.time ?? '')} · {t("22 Jan")}
+              </span>
             </div>
 
             <a className="summary-cta" href={bookingHref}>
