@@ -71,6 +71,10 @@ That is the whole list. There is no `BOOKING_DB` and no `RAZORPAY_*` here.
 ingress as well as in the service. Static-only hosting will not work: the proxy is a
 running process.
 
+On Vercel, `vercel.json` rewrites `/api/bookings*` to `api/proxy.mjs`, a function that
+runs the same proxy. Set `BOOKING_API_ORIGIN` in the Vercel project's environment
+variables; without it the function points at `localhost` and every booking fails.
+
 ## Testing
 
 `npm test` runs the proxy's own suite (`server/apiProxy.test.mjs`) — what it forwards,

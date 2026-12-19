@@ -73,7 +73,12 @@ function readBody(req) {
   })
 }
 
-export function createApiProxy({ env = process.env } = {}) {
+export function createApiProxy({
+  env = process.env,
+  // Where the devotee's address comes from. Behind a trusted edge (Vercel) the
+  // socket is the edge's, so the host passes a reader for its own header.
+  clientAddress = (req) => req.socket.remoteAddress || ''
+} = {}) {
   const target = new URL(env.BOOKING_API_ORIGIN || 'http://localhost:8080')
   const send = (res, status, value) => {
     res.writeHead(status, {
@@ -103,7 +108,7 @@ export function createApiProxy({ env = process.env } = {}) {
     const body = read.body
 
     const upstream = target.protocol === 'https:' ? httpsRequest : httpRequest
-    const forwarded = req.socket.remoteAddress || ''
+    const forwarded = clientAddress(req)
     const proxied = upstream(
       {
         protocol: target.protocol,
