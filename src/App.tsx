@@ -1,7 +1,7 @@
 import { useLanguage } from './Language'
 import { Booking, BookingReceipt } from './Booking'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, CalendarDays, Languages, MapPin, Menu, Phone, Ticket, X } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, Clock, Languages, MapPin, Menu, Phone, Ticket, X } from 'lucide-react'
 import { Flourish } from './Art'
 import { byId, highlights, MAX_PEOPLE, programme } from './festival'
 import { Darshan } from './Darshan'
@@ -141,12 +141,16 @@ function Rituals() {
   return <>
     <section className="wrap section" aria-labelledby="rituals-title">
       <SectionHeading eyebrow={t("On the day")} title={t("Experience Thaipusam")} id="rituals-title">
-        {t("Follow the kavadi procession, witness the offerings to Murugan and share a festival meal.")}
+        {t("Watch the kavadi dancers, listen to a Tamil talk on Murugan and sing along with fellow devotees at the bhajan.")}
       </SectionHeading>
       <div className="ritual-grid" data-reveal>
         {highlights.map(item => <article key={item.name} className="ritual-card">
           <img src={item.image} alt={t(item.alt)} loading="lazy" />
-          <div className="ritual-copy"><p lang="ta" className="ritual-tamil">{item.tamil}</p><h3>{t(item.name)}</h3></div>
+          <div className="ritual-copy">
+            <p lang="ta" className="ritual-tamil">{item.tamil}</p>
+            <h3>{t(item.name)}</h3>
+            <p className="ritual-time"><Clock size={15} aria-hidden="true" />{t(item.time)}</p>
+          </div>
         </article>)}
       </div>
     </section>

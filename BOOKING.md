@@ -14,13 +14,15 @@ locally is the code path that ships.
 
 Three bookings, and nothing else:
 
-| Booking | Tamil | Price per devotee | When |
+| Booking | Tamil | Price | When |
 | --- | --- | --- | --- |
-| Brahma Muhurtham | பிரம்ம முகூர்த்தம் | ₹1,501 | 4:00 – 6:00 AM |
-| Special Darshan | சிறப்பு தரிசனம் | ₹1,001 | 6:00 – 11:30 AM · 3:30 – 9:00 PM |
-| General Darshan | பொது தரிசனம் | ₹101 | all day |
+| Brahma Muhurtham – Vishwaroopa Darshan | பிரம்ம முகூர்த்தம் | ₹1,501 per family ticket (up to 4) | 4:00 – 6:00 AM, or any time |
+| Homam Participation + Special Darshan | ஹோமம் + சிறப்பு தரிசனம் | ₹2,000 per devotee (Sankalpam) | 9:00 AM – 12:00 PM |
+| Special Darshan | சிறப்பு தரிசனம் | ₹100 per devotee (darshan only) | 6:00 – 11:30 AM · 3:30 – 9:00 PM |
 
-A booking is one of them times the number of devotees (up to 20), plus an optional
+Brahma Muhurtham is a family ticket: Family Archana and one Prasadam bag, one price for
+up to 4 people, booked for the 4–6 AM Vishwaroopa slot (`dawn`) or `anytime`. The other
+two are priced per devotee (up to 20). Every booking can add an optional
 donation. There are no add-ons. Free darshan is walk-up and is not booked here, so
 **every booking is paid for** — there is no instant-confirmation path.
 
@@ -55,6 +57,15 @@ receipt URL, not the booking details, so a ticket printed last week shows a canc
 today. The devotee's name and phone live in `localStorage` on the device that booked —
 the public receipt deliberately carries no contact details, so that is the only way the
 ticket can show them.
+
+## WhatsApp tickets
+
+Once a booking is confirmed, the admin service sends the devotee their ticket on
+WhatsApp through MSG91: the QR code as the picture, the booking in the text, and a
+"View ticket" button to `/booking/<reference>`, which this site turns into the
+receipt. Everything about it, MSG91's key included, lives in the admin service; see
+`Backend/docs/WHATSAPP.md`. This site needs nothing for it beyond serving
+`/booking/<reference>`, which `npm start` does and `vercel.json` rewrites.
 
 ## Configuration and deployment
 

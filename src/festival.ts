@@ -1,7 +1,7 @@
 import catalogue from '../shared/tickets.json'
-import kavadi from './assets/kavadi.png'
-import abhishekam from './assets/abhishekam.webp'
-import annadanam from './assets/annadanam.webp'
+import kavadiDance from './assets/kavadi-dance.webp'
+import sorpozhivu from './assets/murugan-sorpozhivu.webp'
+import bhajan from './assets/bhajan-jamming.webp'
 
 // Google Calendar uses an exclusive end date for an all-day event.
 export const festivalCalendarUrl = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
@@ -59,9 +59,9 @@ export const DONATIONS = [101, 501, 1001]
 export const RECOMMENDED = 'brahma'
 
 export const highlights = [
-  { name: 'Kavadi & Paal Kudam procession', tamil: 'காவடி ஊர்வலம்', image: kavadi, alt: 'A devotee carries a decorated kavadi up the temple steps' },
-  { name: 'Abhishekam & Deeparadhana', tamil: 'அபிஷேகம்', image: abhishekam, alt: 'Murugan adorned with garlands in a lamp-lit shrine' },
-  { name: 'Annadanam', tamil: 'அன்னதானம்', image: annadanam, alt: 'A meal being served on a banana leaf' },
+  { name: 'Kavadi Dance', tamil: 'காவடி ஆட்டம்', time: '7 AM – 12 PM', image: kavadiDance, alt: 'A dancer balances a flower-decked kavadi on his shoulder' },
+  { name: 'Murugan Sorpozhivu', tamil: 'முருகன் சொற்பொழிவு', time: '4 PM – 6:30 PM', image: sorpozhivu, alt: 'A speaker addresses devotees beside a portrait of Murugan' },
+  { name: 'Bhajan Jamming', tamil: 'கூட்டு பஜனை', time: '6:30 PM – 7:30 PM', image: bhajan, alt: 'A woman leads a bhajan as devotees clap along' },
 ]
 
 export const programme = [
