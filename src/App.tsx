@@ -95,9 +95,6 @@ function Hero() {
           <span className="hero-btn-sep" aria-hidden="true" />
           <span className="hero-btn-price">₹101</span>
         </a>
-        <a className="button hero-btn-secondary" href="#rituals">
-          {t("Explore the programme")}
-        </a>
       </div>
       <aside className="hero-info-card" aria-label={t("Festival information")}>
         <div className="hero-info-item">
