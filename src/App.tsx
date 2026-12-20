@@ -6,8 +6,8 @@ import { Flourish } from './Art'
 import { byId, highlights, MAX_PEOPLE, programme } from './festival'
 import { Darshan } from './Darshan'
 import { Modal } from './Modal'
-import hero from './assets/hero-thaipusam.jpg'
-import smallHero from './assets/hero-thaipusam.jpg'
+import hero from './assets/hero-murugan.webp'
+import laptopHero from './assets/hero-murugan-wide.jpg'
 import visit from './assets/visit-hill.webp'
 import peacock from './assets/visit-peacock.webp'
 import organiser from './assets/organiser.svg'
@@ -18,7 +18,9 @@ import abhishekamImg from './assets/abhishekam.webp'
 import kavadiImg from './assets/kavadi.png'
 import annadanamImg from './assets/annadanam.webp'
 
-const links = [['Programme', '#programme'], ['Rituals', '#rituals'], ['Visit', '#visit']] as const
+const templeMapUrl = 'https://www.google.com/maps?fvr=1&pvq=Cg0vZy8xMXdmcDgzM2d3&vet=10CAAQoqAOahcKEwiQ9fOdmOKYAxUAAAAAHQAAAAAQGA..i&cs=0&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x3bae770072a144fd:0xbee1307c2a3c6335'
+
+const links = [['Darshan', '#programme'], ['Events', '#events'], ['Rituals', '#rituals'], ['Visit', '#visit']] as const
 
 function Brand() {
   const { t } = useLanguage()
@@ -77,10 +79,15 @@ function Header() {
 function Hero() {
   const { t } = useLanguage()
   return <section className="hero" aria-labelledby="hero-title">
-    <img className="hero-photo" src={hero} srcSet={`${smallHero} 800w, ${hero} 1942w`} sizes="100vw" alt="" fetchPriority="high" width="1942" height="809" />
+    <picture className="hero-picture">
+      <source media="(min-width: 751px)" srcSet={laptopHero} width="800" height="333" />
+      <img className="hero-photo" src={hero} alt="" fetchPriority="high" width="800" height="450" />
+    </picture>
     <div className="wrap hero-copy">
-      <p className="hero-tamil" lang="ta">தைப்பூசம் திருவிழா</p>
-      <h1 id="hero-title">{t("Thaipusam")} <span>2027</span></h1>
+      <div className="hero-heading">
+        <p className="hero-tamil" lang="ta">தைப்பூசம் திருவிழா</p>
+        <h1 id="hero-title">{t("Thaipusam")} <span>2027</span></h1>
+      </div>
       <p className="hero-lead">{t("Seek Murugan's blessings on his most sacred day. Book a timed darshan at Azhagan Murugan Temple and skip the festival queue.")}</p>
       <div className="hero-actions">
         <a className="button hero-btn-primary" href="#programme">
@@ -108,8 +115,8 @@ function Hero() {
           </span>
           <div>
             <p className="hero-info-label">{t("LOCATION")}</p>
-            <strong className="hero-info-value">{t("Sri Shiv Shakti Mandir")}</strong>
-            <small className="hero-info-sub">{t("Hosur, Tamil Nadu")}</small>
+            <strong className="hero-info-value">{t("Azhagan Murugan Temple")}</strong>
+            <a className="hero-info-sub map-link" href={templeMapUrl} target="_blank" rel="noopener noreferrer">{t("Hosur, Tamil Nadu")}</a>
           </div>
         </div>
       </aside>
@@ -139,7 +146,7 @@ const PROGRAMME_THUMBS: Record<string, string> = {
 function Rituals() {
   const { t } = useLanguage()
   return <>
-    <section className="wrap section" aria-labelledby="rituals-title">
+    <section className="wrap section" id="events" aria-labelledby="rituals-title">
       <SectionHeading eyebrow={t("On the day")} title={t("Experience Thaipusam")} id="rituals-title">
         {t("Watch the kavadi dancers, listen to a Tamil talk on Murugan and sing along with fellow devotees at the bhajan.")}
       </SectionHeading>
@@ -204,7 +211,7 @@ function Visit() {
               <a href="#programme">{t("Compare darshan timings and ticket prices")}</a>
             </li>
           </ul>
-          <strong className="location"><MapPin size={18} aria-hidden="true" />{t("Hosur, Tamil Nadu")}</strong>
+          <a className="location map-link" href={templeMapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" />{t("Hosur, Tamil Nadu")}</a>
         </div>
       </div>
       <img className="visit-peacock" src={peacock} alt="" loading="lazy" />

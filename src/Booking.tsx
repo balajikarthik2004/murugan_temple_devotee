@@ -1,7 +1,7 @@
 import { useLanguage } from './Language'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
-  ArrowLeft, CalendarDays, Check, ChevronRight, Clock3, Copy, Download, Heart, MapPin,
+  ArrowLeft, CalendarDays, Check, ChevronRight, Clock3, Copy, Download, MapPin,
   Minus, Phone, Plus, RefreshCw, ShieldCheck, Ticket, UsersRound, X,
 } from 'lucide-react'
 import {
@@ -10,7 +10,7 @@ import {
 import bookingVel from './assets/booking-vel.webp'
 import { pay } from './razorpay'
 import {
-  forgetHolder, printTicket, qrPath, recallHolder, receiptUrl, rememberHolder,
+  downloadTicket, forgetHolder, printTicket, qrPath, recallHolder, receiptUrl, rememberHolder,
   type TicketHolder,
 } from './ticket'
 import './booking.css'
@@ -69,12 +69,12 @@ function Head({ title, note, onClose, locked, children }: {
   </header>
 }
 
-const FLOW = ['Details', 'Donation', 'Payment'] as const
+const FLOW = ['Details', 'Confirmation'] as const
 const PANEL = [
   { title: 'Your details', hint: 'For your ticket and festival-day updates' },
-  { title: 'Would you like to donate?', hint: 'Optional — it goes straight to the temple' },
+  { title: 'Review your booking', hint: '' },
 ]
-const DONATE = 1
+const REVIEW = 1
 
 function Rail({ step }: { step: number }) {
   const { t } = useLanguage()
@@ -127,13 +127,13 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
     if (busy) return
     if (to > step && step === 0 && !form.current?.reportValidity()) return
     setError('')
-    setStep(Math.min(DONATE, Math.max(0, to)))
+    setStep(Math.min(REVIEW, Math.max(0, to)))
   }
 
   async function submit(formEvent: FormEvent) {
     formEvent.preventDefault()
     // Enter inside a field should walk the flow forward, not book half a basket.
-    if (step < DONATE) { go(step + 1); return }
+    if (step < REVIEW) { go(step + 1); return }
     if (pending.current) return
     setError('')
     const data = {
@@ -169,18 +169,40 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
     }
   }
 
+  const summary = (
+    <aside className="booking-summary" data-step={step} aria-label={t("Booking summary")}>
+      <p className="summary-kicker"><Ticket size={14} aria-hidden="true" />{t("Your booking")}</p>
+      <h3>{t(label(ticket))}</h3>
+      {step === REVIEW && <p className="review-holder">{name.trim()} · {phone.trim()}<br />{email.trim()}</p>}
+      <ul className="summary-facts">
+        <li><CalendarDays size={13} aria-hidden="true" />{t("Fri, 22 January 2027")}</li>
+        {slot
+          ? <li><Clock3 size={13} aria-hidden="true" />{t(slot.label)} · {t(slot.time)}</li>
+          : ticket.time && <li><Clock3 size={13} aria-hidden="true" />{t(ticket.time)} {t("IST")}</li>}
+        <li><UsersRound size={13} aria-hidden="true" />{people} {t(people === 1 ? 'devotee' : 'devotees')}</li>
+      </ul>
+      <dl>
+        <div><dt>{t(label(ticket))}{family ? ' · ' + t('Family ticket') : people > 1 && ' × ' + people}</dt><dd>{money(ticketTotal)}</dd></div>
+        {donation > 0 && <div><dt>{t("Donation")}</dt><dd>{money(donation)}</dd></div>}
+        <div className="summary-total"><dt>{t("Total")}</dt><dd>{money(total)}</dd></div>
+      </dl>
+      {step === 0 && <p className="summary-trust"><ShieldCheck size={13} aria-hidden="true" />{t("Secure payment by Razorpay")}</p>}
+    </aside>
+  )
+
   return <>
     <Head title={t("Book your Thaipusam darshan")} note={t("Friday, 22 January 2027")} onClose={onClose} locked={busy}>
       <Rail step={step} />
     </Head>
 
-    <form className="booking-form" ref={form} onSubmit={submit}>
-      <div className="booking-body">
+    <form className={step === REVIEW ? 'booking-form review-form' : 'booking-form'} ref={form} onSubmit={submit}>
+      <div className="booking-content">
+      <div className={step === REVIEW ? "booking-body booking-review" : "booking-body"}>
         <div className="booking-main">
           {/* Keyed on the step so React remounts it and the panel animates in. */}
           <div className="panel" key={step}>
           <h3 className="panel-title" ref={heading} tabIndex={-1}>
-            {t(panel.title)}<small>{t(panel.hint)}</small>
+            {t(panel.title)}{panel.hint && <small>{t(panel.hint)}</small>}
           </h3>
 
           {step === 0 && <>
@@ -217,56 +239,42 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
             <p className="field-note"><ShieldCheck size={14} aria-hidden="true" />{t("Used only to send this ticket and festival-day updates. Never shared.")}</p>
           </>}
 
-          {step === DONATE && <div className="donation-block">
-            <div className="chip-row">
-              {DONATIONS.map(value => {
-                const on = amount === String(value)
-                return <button type="button" key={value} className={on ? 'chosen' : undefined} aria-pressed={on}
-                  onClick={() => setAmount(on ? '' : String(value))}>{money(value * 100)}</button>
-              })}
-              <label className="donation-other">
-                <span className="sr-only">{t("Another amount in rupees")}</span>
-                <i aria-hidden="true">₹</i>
-                <input type="number" min="1" max="999999" step="1" inputMode="numeric" placeholder={t("Other")}
-                  value={DONATIONS.includes(Number(amount)) ? '' : amount}
-                  onChange={field => setAmount(field.target.value)} />
-              </label>
-            </div>
-            <p className="donation-lead">
-              <Heart size={14} aria-hidden="true" />
-              {donation > 0
-                ? <>{t("Thank you —")} {money(donation)} {t("will be added to your booking. Tap the amount again to remove it.")}</>
-                : <>{t("Pick an amount to add it, or carry straight on to payment.")}</>}
-            </p>
-            <p className="payment-note">
-              <ShieldCheck size={15} aria-hidden="true" />{t("Razorpay opens securely over this page. Your card details never reach the temple.")}
-            </p>
-          </div>}
+          {step === REVIEW && <>
+            {summary}
+              <p className="payment-note">
+                <ShieldCheck size={15} aria-hidden="true" />{t("Razorpay opens securely over this page. Your card details never reach the temple.")}
+              </p>
+          </>}
 
           </div>
 
           {error && <p className="booking-error" role="alert">{t(error)}</p>}
         </div>
 
-        <aside className="booking-summary" data-step={step} aria-label={t("Booking summary")}>
-          <p className="summary-kicker"><Ticket size={14} aria-hidden="true" />{t("Your booking")}</p>
-          <h3>{t(label(ticket))}</h3>
-          <ul className="summary-facts">
-            <li><CalendarDays size={13} aria-hidden="true" />{t("Fri, 22 January 2027")}</li>
-            {slot
-              ? <li><Clock3 size={13} aria-hidden="true" />{t(slot.label)} · {t(slot.time)}</li>
-              : ticket.time && <li><Clock3 size={13} aria-hidden="true" />{t(ticket.time)} {t("IST")}</li>}
-            <li><UsersRound size={13} aria-hidden="true" />{people} {t(people === 1 ? 'devotee' : 'devotees')}</li>
-          </ul>
-          <dl>
-            <div><dt>{t(label(ticket))}{family ? ' · ' + t('Family ticket') : people > 1 && ' × ' + people}</dt><dd>{money(ticketTotal)}</dd></div>
-            {donation > 0 && <div><dt>{t("Donation")}</dt><dd>{money(donation)}</dd></div>}
-            <div className="summary-total"><dt>{t("Total")}</dt><dd>{money(total)}</dd></div>
-          </dl>
-          <p className="summary-trust"><ShieldCheck size={13} aria-hidden="true" />{t("Secure payment by Razorpay")}</p>
-        </aside>
+        {step === 0 && summary}
       </div>
 
+      {step === REVIEW && (
+        <fieldset className="donation-block" disabled={busy}>
+          <legend>{t("Optional donation")}</legend>
+          <p className="donation-lead">{t("Optional. Any amount you add is included in the same payment.")}</p>
+          <div className="chip-row">
+            {DONATIONS.map(value => {
+              const on = amount === String(value)
+              return <button type="button" key={value} className={on ? 'chosen' : undefined} aria-pressed={on}
+                onClick={() => setAmount(on ? '' : String(value))}>{money(value * 100)}</button>
+            })}
+            <label className="donation-other">
+              <span className="sr-only">{t("Another amount in rupees")}</span>
+              <i aria-hidden="true">₹</i>
+              <input type="number" min="1" max="999999" step="1" inputMode="numeric" placeholder={t("Other")}
+                value={amount}
+                onChange={field => setAmount(field.target.value)} />
+            </label>
+          </div>
+        </fieldset>
+      )}
+      </div>
       <footer className="booking-foot">
         <p className="foot-total"><span>{t("Total payable")}</span><strong aria-live="polite">{money(total)}</strong></p>
         <div className="foot-actions">
@@ -278,13 +286,13 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
             only patches its attributes, so the click that moves us off the
             details panel lands on a node that has just lost type="button" —
             the browser then treats it as the form's submit button and books
-            the moment the devotee asks for the donation panel. Distinct keys
+            the moment the devotee asks to review the booking. Distinct keys
             mount a fresh element instead, and both types are spelled out so
             neither depends on the default.
           */}
-          {step < DONATE
+          {step < REVIEW
             ? <button key="next" type="button" className="button wine" onClick={() => go(step + 1)}>
-                {t("Continue to donation")}<ChevronRight size={18} aria-hidden="true" />
+                {t("Review booking")}<ChevronRight size={18} aria-hidden="true" />
               </button>
             : <button key="confirm" type="submit" className="button wine" disabled={busy}>
                 {busy ? t('Processing…') : <>{t("Pay")} <b className="amt">{money(total)}</b></>}
@@ -443,6 +451,7 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
   const [refresh, setRefresh] = useState(0)
   const [paying, setPaying] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [saving, setSaving] = useState(false)
   // Only this device knows who booked; the service never sends it back.
   const [holder, setHolder] = useState<TicketHolder | null>(() => recallHolder(id))
   const ticketRef = useRef<HTMLElement>(null)
@@ -497,6 +506,16 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
   const copy = async () => {
     try { await navigator.clipboard.writeText(id); setCopied(true); setTimeout(() => setCopied(false), 2000) }
     catch { setCopied(false) }
+  }
+
+  // A real PDF file when the ticket card can be fetched; the print dialog
+  // (where "Save as PDF" is one choice) only if it cannot.
+  const saveTicket = async () => {
+    if (!receipt || saving) return
+    setSaving(true)
+    const saved = await downloadTicket(receipt.reference).catch(() => false)
+    setSaving(false)
+    if (!saved && ticketRef.current) printTicket(ticketRef.current, receipt.reference)
   }
 
   const state = receipt ? STATUS[receipt.status] : null
@@ -554,9 +573,8 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
               {receipt.order && <button type="button" className="button wine" onClick={openPayment} disabled={paying}>
                 {paying ? t('Razorpay checkout open…') : t('Pay') + ' ' + money(receipt.total)}{!paying && <ChevronRight size={18} aria-hidden="true" />}
               </button>}
-              {confirmed && <button type="button" className="button wine"
-                onClick={() => ticketRef.current && printTicket(ticketRef.current, receipt.reference)}>
-                <Download size={16} aria-hidden="true" />{t("Download ticket")}
+              {confirmed && <button type="button" className="button wine" onClick={saveTicket} disabled={saving}>
+                <Download size={16} aria-hidden="true" />{t(saving ? "Preparing ticket…" : "Download ticket")}
               </button>}
               {confirmed && <a className="button gold" href={festivalCalendarUrl} target="_blank" rel="noopener noreferrer">
                 <CalendarDays size={16} aria-hidden="true" />{t("Add to Google Calendar")}

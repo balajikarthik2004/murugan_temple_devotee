@@ -11,7 +11,7 @@ import { request as httpsRequest } from 'node:https'
  * cross-origin request, so there is no CORS preflight to get wrong and no
  * second origin to allow-list.
  *
- * Only the two prefixes below are forwarded. Nothing else on the admin service —
+ * Only the routes below are forwarded. Nothing else on the admin service —
  * sign-in, users, roles, or the staff booking list with its contact details — is
  * reachable from this site.
  */
@@ -28,6 +28,15 @@ const ALLOWED = [
     method: 'POST',
     pattern: /^\/api\/bookings\/([0-9a-f-]{36})\/verify$/i,
     to: (m) => `/public/bookings/${m[1]}/verify`
+  },
+  // The ticket card, the same picture the devotee gets on WhatsApp. The site
+  // wraps it in a PDF for "Download ticket". The admin service only draws it
+  // for a confirmed booking.
+  {
+    method: 'GET',
+    pattern: /^\/api\/bookings\/([0-9a-f-]{36})\/ticket\.png$/i,
+    to: (m) => `/public/bookings/${m[1]}/ticket.png`,
+    image: true
   }
 ]
 
@@ -122,7 +131,7 @@ export function createApiProxy({
           // through, so a header cannot be smuggled to the admin service.
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(body),
-          Accept: 'application/json',
+          Accept: route.entry.image ? 'image/png' : 'application/json',
           // The admin service rate limits per client address, so it has to see
           // the devotee's address rather than this proxy's.
           'X-Forwarded-For': forwarded,
@@ -130,8 +139,13 @@ export function createApiProxy({
         }
       },
       (answer) => {
+        // Only a PNG from the image route goes back as an image; everything
+        // else, that route's errors included, is labelled JSON as before.
+        const png =
+          route.entry.image &&
+          String(answer.headers['content-type'] || '').startsWith('image/png')
         res.writeHead(answer.statusCode || 502, {
-          'Content-Type': 'application/json',
+          'Content-Type': png ? 'image/png' : 'application/json',
           'Cache-Control': 'no-store'
         })
         answer.pipe(res)

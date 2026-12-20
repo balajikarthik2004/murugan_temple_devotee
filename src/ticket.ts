@@ -188,3 +188,106 @@ export function printTicket(ticket: HTMLElement, reference: string): void {
 
   document.body.appendChild(frame)
 }
+
+/**
+ * Saves the ticket as a PDF file, without a print dialog.
+ *
+ * The admin service draws the ticket card as a picture, the same one the
+ * devotee gets on WhatsApp. This fetches it, turns it into a JPEG on a canvas,
+ * and wraps that in a one-page A4 PDF, which the browser downloads as
+ * `Thaipusam-2027-ticket-….pdf`.
+ *
+ * Returns false when the picture cannot be had (the service is down, or the
+ * booking is not confirmed), so the caller can fall back to `printTicket`.
+ */
+export async function downloadTicket(reference: string): Promise<boolean> {
+  const response = await fetch(`/api/bookings/${encodeURIComponent(reference)}/ticket.png`, {
+    cache: 'no-store'
+  })
+  if (!response.ok || !(response.headers.get('content-type') ?? '').startsWith('image/png')) {
+    return false
+  }
+  const picture = await createImageBitmap(await response.blob())
+  const canvas = document.createElement('canvas')
+  canvas.width = picture.width
+  canvas.height = picture.height
+  const context = canvas.getContext('2d')
+  if (!context) return false
+  // JPEG has no transparency; paint white first so nothing turns black.
+  context.fillStyle = '#fff'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(picture, 0, 0)
+  picture.close()
+  const jpeg = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92))
+  if (!jpeg) return false
+
+  const name = `Thaipusam-2027-ticket-${reference.slice(0, 8)}`
+  const pdf = jpegPdf(new Uint8Array(await jpeg.arrayBuffer()), canvas.width, canvas.height, name)
+  const url = URL.createObjectURL(pdf)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${name}.pdf`
+  link.rel = 'noopener'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  // Some browsers read the file after click() returns; keep it alive a while.
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  return true
+}
+
+/**
+ * The smallest valid PDF that shows one JPEG, centred near the top of an A4
+ * page. PDF reads JPEG as it is (DCTDecode), so no PDF library is needed.
+ */
+export function jpegPdf(jpeg: Uint8Array, width: number, height: number, title: string): Blob {
+  const encoder = new TextEncoder()
+  const page = { width: 595.28, height: 841.89, margin: 36 }
+  const scale = Math.min(
+    (page.width - 2 * page.margin) / width,
+    (page.height - 2 * page.margin) / height
+  )
+  const w = width * scale
+  const h = height * scale
+  const x = (page.width - w) / 2
+  const y = page.height - page.margin - h
+  const draw = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Ticket Do Q`
+
+  const parts: Uint8Array[] = []
+  const offsets: number[] = []
+  let length = 0
+  const push = (part: string | Uint8Array) => {
+    const bytes = typeof part === 'string' ? encoder.encode(part) : part
+    parts.push(bytes)
+    length += bytes.length
+  }
+  const object = (id: number, ...body: (string | Uint8Array)[]) => {
+    offsets[id] = length
+    push(`${id} 0 obj\n`)
+    body.forEach(push)
+    push('\nendobj\n')
+  }
+
+  push('%PDF-1.4\n')
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>')
+  object(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>')
+  object(3,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${page.width} ${page.height}] ` +
+    '/Resources << /XObject << /Ticket 4 0 R >> >> /Contents 5 0 R >>')
+  object(4,
+    `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} ` +
+    `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,
+    jpeg,
+    '\nendstream')
+  object(5, `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`)
+  // The title is made of the reference's hex digits, so it needs no escaping.
+  object(6, `<< /Title (${title.replace(/[^\w -]/g, '')}) /Producer (Azhagan Murugan Temple) >>`)
+
+  const xref = length
+  push(
+    'xref\n0 7\n0000000000 65535 f \n' +
+    offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')
+  )
+  push(`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`)
+  return new Blob(parts as BlobPart[], { type: 'application/pdf' })
+}
