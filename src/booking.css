@@ -519,7 +519,9 @@
      a sibling rather than an ancestor. It has to be display:none, not merely
      hidden: a hidden element keeps its height, and a page of landing copy would
      print as several trailing blank sheets. */
-  body > :not(.modal-backdrop) { display: none !important; }
+  body:not(.ticket-print) > :not(.modal-backdrop) { display: none !important; }
+  /* The Download button's isolated document (ticket.ts) holds only the ticket,
+     straight under a body marked .ticket-print, so the rule above leaves it alone. */
 
   /* Inside the modal, the ticket prints and the screen chrome does not. */
   .booking-head,

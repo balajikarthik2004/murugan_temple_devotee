@@ -38,7 +38,12 @@ createServer((req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'DENY')
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
+  // Not plain `same-origin`: that severs the link between this page and the
+  // popup Razorpay opens for the bank's page, so after "Success" the popup
+  // cannot report back and the devotee is never returned to their booking.
+  // `same-origin-allow-popups` keeps this page isolated from other sites while
+  // letting the popups it opens itself talk back to it.
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
   res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()')
   if (process.env.NODE_ENV === 'production') {
     res.setHeader(
