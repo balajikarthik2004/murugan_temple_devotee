@@ -109,7 +109,9 @@ export function qrPath(text: string): { path: string; size: number } {
  */
 const PRINT_CSS = `
   @page { size: A4 portrait; margin: 14mm; }
-  html, body { margin: 0; padding: 0; background: #fff; }
+  /* :root too, and !important: the site's own :root background is cream and
+     outranks a plain html selector, which painted the rest of the sheet. */
+  :root, html, body { margin: 0; padding: 0; background: #fff !important; }
   .ticket-card {
     box-shadow: none; border: 1px solid #c9ab77;
     page-break-inside: avoid; break-inside: avoid;
@@ -164,7 +166,10 @@ export function printTicket(ticket: HTMLElement, reference: string): void {
   frame.srcdoc =
     `<!DOCTYPE html><html lang="${document.documentElement.lang === 'ta' ? 'ta' : 'en'}"><head><meta charset="utf-8">` +
     `<title>${title}</title>${styles}<style>${PRINT_CSS}</style></head>` +
-    `<body>${ticket.outerHTML}</body></html>`
+    // `ticket-print` exempts this body from the page's own print rule that hides
+    // everything outside the booking modal; without it the ticket, which sits
+    // straight under <body> here, is hidden and the PDF comes out blank.
+    `<body class="ticket-print">${ticket.outerHTML}</body></html>`
 
   // srcdoc fires load once the stylesheets it pulled in have arrived, so the
   // ticket is never printed unstyled.
