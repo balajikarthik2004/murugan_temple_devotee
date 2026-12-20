@@ -60,8 +60,8 @@ export const RECOMMENDED = 'brahma'
 
 export const highlights = [
   { name: 'Kavadi Dance', tamil: 'காவடி ஆட்டம்', time: '7 AM – 12 PM', image: kavadiDance, alt: 'A dancer balances a flower-decked kavadi on his shoulder' },
-  { name: 'Murugan Sorpozhivu', tamil: 'முருகன் சொற்பொழிவு', time: '4 PM – 6:30 PM', image: sorpozhivu, alt: 'A speaker addresses devotees beside a portrait of Murugan' },
-  { name: 'Bhajan Jamming', tamil: 'கூட்டு பஜனை', time: '6:30 PM – 7:30 PM', image: bhajan, alt: 'A woman leads a bhajan as devotees clap along' },
+  { name: 'Murugan Sorpozhivu', tamil: 'முருகன் சொற்பொழிவு', time: '4 PM – 6:30 PM', image: sorpozhivu, alt: 'A seated speaker at a microphone with musicians on stage' },
+  { name: 'Bhajan Jamming', tamil: 'கூட்டு பஜனை', time: '6:30 PM – 7:30 PM', image: bhajan, alt: 'Bhajan musicians pose with a guitar in front of a crowded hall' },
 ]
 
 export const programme = [

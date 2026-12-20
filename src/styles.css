@@ -202,16 +202,15 @@ ul, ol { list-style: none; }
 .hero {
   position: relative; display: grid; align-items: center; isolation: isolate;
   background: #2f090a; color: #fff8ee;
-  min-height: clamp(500px, 44vw, 620px);
   overflow: hidden;
 }
-.hero-photo, .hero-copy, .hero::after { grid-area: 1 / 1; }
+.hero-picture { display: block; }
+.hero-picture, .hero-copy, .hero::after { grid-area: 1 / 1; }
 .hero-photo {
-  display: block; width: 100%; height: 100%;
-  object-fit: cover; object-position: 72% center;
+  display: block; width: 100%; height: auto;
 }
 .hero::after {
-  content: ""; align-self: stretch; pointer-events: none;
+  content: ""; position: relative; align-self: stretch; pointer-events: none;
   background: linear-gradient(
     90deg,
     #2b0709f7 0%,
@@ -327,6 +326,7 @@ ul, ol { list-style: none; }
 }
 .ritual-card:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px #d8bb90, var(--shadow-lift); }
 .ritual-card img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+.ritual-card:nth-child(2) img { object-position: center 23%; }
 .ritual-copy {
   padding: 1rem 1.15rem; border-top: 2px solid #cda25d;
   background: #fffaf2;
@@ -541,13 +541,15 @@ ul, ol { list-style: none; }
   .programme-lamp { width: 130px; right: .5rem; opacity: .75; }
   .programme-temple { width: 90vw; opacity: .35; }
   .programme-row {
-    grid-template-columns: 4.8rem 20px 32px 1fr;
+    grid-template-columns: 4.8rem 12px 32px minmax(0, 1fr);
     gap: .55rem;
     padding: .55rem .5rem;
   }
   .programme-row:not(.is-highlighted):not(:last-child)::after { left: 0; right: 0; }
   .programme-thumb { width: 32px; height: 32px; }
-  .programme-time { font-size: .75rem; padding: .35rem .45rem; }
+  .programme-list { grid-template-columns: minmax(0, 1fr); }
+  .programme-name, .programme-ribbon { overflow-wrap: anywhere; }
+  .programme-time { font-size: .75rem; padding: .35rem .45rem; white-space: normal; text-align: center; line-height: 1.5; }
   .programme-row.is-highlighted .programme-name { padding-right: 0; }
   .programme-ribbon { position: static; grid-column: 4; justify-self: start; margin-top: .2rem; }
 }
@@ -598,6 +600,9 @@ ul, ol { list-style: none; }
 .visit-icon svg { width: 70%; height: 70%; }
 .location { border-top: 1px solid #e7ac52; width: fit-content; padding: .65em 1.75em 0 .18em; color: #850528; font-size: clamp(1rem, 1.45vw, 2rem); }
 .location svg { width: 1.55em; height: 1.55em; }
+.map-link { width: fit-content; font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+.hero-info-sub.map-link { color: #ffe3a5; }
+.map-link:hover, .map-link:focus-visible { text-decoration-thickness: 2px; }
 .visit-peacock { position: absolute; z-index: 1; right: 3.3%; bottom: 5%; height: 89%; max-width: 20%; object-fit: contain; pointer-events: none; }
 
 /* --- organiser ---------------------------------------------------------- */
@@ -704,18 +709,56 @@ html:lang(ta) .festival-info { height: auto; min-height: 80px; }
 }
 @media (max-width: 750px) {
   .wrap { width: min(92%, 620px); }
-  .hero { display: block; min-height: 0; }
-  .hero-photo { height: 240px; object-position: 75% top; }
-  .hero::after { display: none; }
-  .hero-copy { padding-block: 1.6rem 2rem; background: linear-gradient(180deg, #32090b, #240608); }
-  .hero-info-card { grid-template-columns: 1fr; width: 100%; gap: 1rem; padding: 1rem 1.15rem; }
-  .hero-info-item + .hero-info-item { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.18); padding-top: 1rem; }
+  .section-heading h2, .programme-title, .darshan-header h2, .visit-copy h2, .organiser strong {
+    font-size: clamp(1.4rem, 5.3vw, 1.875rem);
+    overflow-wrap: anywhere;
+  }
+  .ritual-card h3, .darshan-offer .offer-name { font-size: 1rem; overflow-wrap: anywhere; }
+  html:lang(ta) :is(.brand-text, .ritual-copy, .hero-info-value, .hero-info-sub, .programme-name, .organiser strong, .organiser p) { line-height: 1.6; }
+  .wrap.header-row { width: 94%; gap: .4rem; padding-block: .25rem; }
+  .header-actions .header-cta, .header-divider, .header-organiser { display: none; }
+  .header-actions { gap: .25rem; }
+  .language-switch, .menu-toggle { min-height: 44px; }
+  .menu-toggle { width: 44px; }
+  .header-links.open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .header-links a { display: grid; place-items: center; min-height: 44px; padding: .5rem .25rem; color: #70233a; font-size: .85rem; }
+  :is(#programme, #events, #rituals, #visit) { scroll-margin-top: var(--header-height); }
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 1.5rem; background: linear-gradient(#fffcf5, #fff5df); }
+  .hero-photo { position: static; height: auto; }
+  .hero-copy { display: contents; }
+  .hero-heading { grid-area: 1 / 1; z-index: 1; width: 57%; margin-left: 5%; }
+  .hero-tamil { min-width: 0; padding-bottom: .35rem; font-size: clamp(.82rem, 3.2vw, 1.12rem); }
+  .hero h1 { margin-top: .35rem; font-size: clamp(1.4rem, 5.8vw, 2.4rem); }
+  .hero h1 span { display: block; margin: .2em 0 0; font-size: .78em; font-weight: 700; color: #ffdf73; }
+  .hero-copy > :not(.hero-heading) { width: 90%; margin-inline: auto; }
+  .hero-lead { max-width: none; color: #504039; margin-top: 1rem; font-size: .9375rem; line-height: 1.6; }
+  .hero-actions { margin-top: 1rem; gap: .5rem; }
+  .hero-actions .button { min-height: 46px; flex: 1 1 10rem; padding: .7rem; white-space: normal; text-align: center; }
+  .hero-btn-primary { background: #ffd35c; box-shadow: 0 3px 10px #8b59171f; }
+  .hero-btn-secondary, .hero-btn-secondary:hover { background: #fffdfa; color: #712239; border-color: #dcc6a8; }
+  .hero-info-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); width: 100%; gap: .8rem; margin-top: 1.1rem; padding: .85rem; background: #fffdfa; border-color: #ead9bd; box-shadow: none; }
+  .hero-info-item { align-items: flex-start; gap: .5rem; }
+  html:lang(ta) .hero-info-card { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .hero-info-item + .hero-info-item { border: 0; padding: 0; }
+  .hero-info-icon { width: 22px; height: 24px; color: #966012; border: 0; background: none; }
+  .hero-info-label { color: #765628; }
+  .hero-info-value { color: #46282a; font-size: .9rem; }
+  .hero-info-sub { color: #685953; }
+  .hero-info-sub.map-link { color: #850528; }
+  .ritual-grid { grid-template-columns: 1fr; gap: .7rem; }
+  .ritual-card { display: grid; grid-template-columns: minmax(6rem, 32%) 1fr; }
+  .ritual-card img { height: 100%; aspect-ratio: auto; }
+  .ritual-copy { border: 0; padding: .85rem; }
   .visit { padding: 2rem 5%; }
   .wrap.visit-grid { grid-template-columns: 1fr; gap: 1.5rem; }
   .visit-media img { max-height: 340px; }
-  .visit-copy { padding-bottom: 1rem; }
-  .visit-links { margin: 1rem 0; gap: .55rem; }
-  .visit-peacock { position: relative; display: block; height: 185px; max-width: 100%; margin: -.5rem 0 0 auto; right: auto; }
+  .visit-copy {
+    padding-bottom: 1rem;
+    background: url('./assets/visit-peacock.webp') right bottom / auto min(10rem, 43vw) no-repeat;
+  }
+  .visit-links { margin: 1rem 0; gap: .55rem; padding-right: min(35%, 8rem); }
+  .visit-copy .location { max-width: calc(100% - min(35%, 8rem)); padding-right: 0; }
+  .visit-peacock { display: none; }
   .organiser-section { padding: 20px 4%; }
   .organiser { grid-template-columns: 1fr; justify-items: start; border-radius: 22px; }
   .organiser::before { inset: 30% -20% 0 30%; opacity: .35; }

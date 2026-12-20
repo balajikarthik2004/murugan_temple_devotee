@@ -78,6 +78,7 @@
 /* --- body ---------------------------------------------------------------- */
 
 .booking-form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.booking-content { display: contents; }
 .booking-body {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
@@ -243,7 +244,16 @@
 /* No yes/no question: three amounts are offered, and picking one is the whole
    answer. Clicking the chosen chip again clears it, so opting out needs no
    extra control and no extra screen. */
-.donation-block { display: flex; flex-direction: column; gap: .7rem; flex: 1 1 auto; }
+.donation-block {
+  flex: none; min-width: 0; margin: 0; border: 0;
+  padding: .65rem clamp(1rem, 2.6vw, 1.9rem); background: #fff6e6;
+}
+.donation-block legend { float: left; width: 100%; padding: 0; font-weight: 700; color: var(--color-wine); line-height: 1.35; }
+.donation-block .donation-lead { clear: both; padding-block: .25rem .45rem; }
+.booking-body.booking-review { grid-template-columns: minmax(0, 1fr); }
+.booking-review .booking-summary { order: 0; border: 1px solid #ead8bc; border-radius: 12px; padding: .85rem 1rem; }
+.booking-review .booking-summary dl { display: block; }
+.review-holder { color: var(--color-ink-soft); font-size: .87rem; overflow-wrap: anywhere; }
 .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .chip-row button {
   display: inline-flex; align-items: center; gap: .4rem; cursor: pointer;
@@ -264,12 +274,35 @@
 }
 .donation-other:focus-within { box-shadow: 0 0 0 2px var(--color-copper); }
 .donation-other i { font: 700 1rem var(--font-sans); color: var(--color-ink-soft); }
-.booking-main .donation-other input {
+.donation-other input {
   width: 6rem; min-height: 42px; padding: .3rem .9rem .3rem .25rem;
-  border-radius: 999px; background: none; box-shadow: none;
+  border: 0; border-radius: 999px; background: none; box-shadow: none;
   font: 700 1rem var(--font-sans); font-variant-numeric: lining-nums tabular-nums;
 }
-.booking-main .donation-other input:focus { box-shadow: none; }
+.donation-other input:focus { outline-offset: -2px; }
+@media (min-width: 751px) {
+  .review-form {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .review-form .donation-block {
+    padding: 1.35rem 1rem;
+    border-left: 1px solid #e8d5b7;
+    background: linear-gradient(155deg, #fff8eb, #fbf0dd);
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .review-form .donation-block legend {
+    font: 700 1.18rem/1.35 var(--font-display);
+  }
+  .review-form .donation-lead { padding-block: .6rem 1rem; line-height: 1.45; }
+  .review-form .chip-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .review-form .chip-row button { justify-content: center; min-height: 44px; padding-inline: .25rem; }
+  .review-form .donation-other { padding-left: .55rem; }
+  .review-form .donation-other input { min-width: 0; width: 100%; padding-right: .2rem; }
+  .review-form .booking-foot { grid-column: 1 / -1; }
+}
 .donation-lead { display: flex; align-items: center; gap: .45rem; font-size: .84rem; color: var(--color-ink-soft); }
 .donation-lead svg { flex: none; color: var(--color-wine); }
 
@@ -393,13 +426,32 @@
   .booking-summary .summary-kicker, .booking-summary dl, .summary-trust { display: none; }
   /* Mid-flow the panel itself shows what has been chosen, so the strip stays
      short. On the last step, where nothing else lists them, it shows the lot. */
-  .booking-summary:not([data-step="3"]) .summary-facts li:nth-child(n+3) { display: none; }
+  .booking-summary[data-step="0"] .summary-facts li:nth-child(n+3) { display: none; }
   .booking-summary h3 { font-size: 1rem; margin: 0; }
   .summary-facts { display: flex; flex-wrap: wrap; gap: .15rem .9rem; margin: 0; padding: 0; border-top: 0; }
   .summary-facts li { font-size: .76rem; }
   .booking-main { min-height: 0; }
 }
 @media (max-width: 640px) {
+  .review-form .booking-content { display: block; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .review-form .booking-body { overflow: visible; }
+  .review-form .summary-facts { display: grid; gap: .35rem; }
+  .review-form .donation-block { padding: .85rem 1rem 1rem; }
+  .review-form .donation-lead { line-height: 1.6; padding-bottom: .75rem; }
+  .donation-block .chip-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .review-form .booking-foot { display: grid; gap: .45rem; }
+  .review-form .foot-total { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  .review-form .foot-total span { letter-spacing: normal; line-height: 1.5; }
+  .review-form .foot-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .review-form .foot-actions button { width: 100%; padding-inline: .6rem; }
+  .review-form .foot-actions .button { flex-wrap: wrap; }
+  .head-vel { display: none; }
+  .donation-block .chip-row button { justify-content: center; min-height: 44px; padding: .35rem .1rem; font-size: .94rem; }
+  .donation-other { padding-left: .4rem; }
+  .donation-other input { min-width: 0; width: 100%; padding-right: .2rem; }
+  .close-booking { width: 44px; height: 44px; }
+  .booking-main input:not([type=radio]), .booking-main select { font-size: 1rem; }
+  .booking-foot .button, .booking-foot .ghost-button { min-height: 44px; white-space: normal; }
   .modal-backdrop { padding: 0; place-items: stretch; }
   .modal-card { width: 100%; max-height: 100%; height: 100%; border-radius: 0; }
   /* Only the step being worked on keeps its label, so the rail never wraps. */

@@ -1,26 +1,26 @@
 [
   {
     "id": "brahma",
-    "name": "Brahma Muhurtham",
+    "name": "Special Darshan",
     "subtitle": "Vishwaroopa Darshan",
-    "tamil": "பிரம்ம முகூர்த்தம்",
+    "tamil": "சிறப்பு தரிசனம்",
     "time": "4:00 – 6:00 AM",
     "price": 1501,
     "unit": "ticket",
     "maxPeople": 4,
     "slots": [
-      { "id": "dawn", "label": "Vishwaroopa", "time": "4:00 – 6:00 AM" },
-      { "id": "anytime", "label": "Any time", "time": "During temple hours" }
+      { "id": "dawn", "label": "Brahma Muhurtham", "time": "4:00 – 6:00 AM" },
+      { "id": "anytime", "label": "Regular Special Darshan", "time": "6:00 AM – 1:30 PM · 3:00 PM – 6:00 PM" }
     ],
     "benefits": [
       "Family Archana",
-      "One Prasadam bag",
+      "Prasadam bag",
       "Up to 4 people per ticket"
     ]
   },
   {
     "id": "homam",
-    "name": "Homam Participation + Special Darshan",
+    "name": "Homam & Special Darshan",
     "subtitle": "Sankalpam",
     "tamil": "ஹோமம் + சிறப்பு தரிசனம்",
     "time": "9:00 AM – 12:00 PM",
@@ -33,11 +33,11 @@
   },
   {
     "id": "special",
-    "name": "Special Darshan",
+    "name": "Quick Darshan",
     "subtitle": "Darshan only",
-    "tamil": "சிறப்பு தரிசனம்",
-    "time": "6:00 – 11:30 AM · 3:30 – 9:00 PM",
-    "price": 100,
+    "tamil": "விரைவு தரிசனம்",
+    "time": "6:00 AM – 11:30 AM · 3:30 PM – 9:00 PM",
+    "price": 101,
     "unit": "person",
     "benefits": [
       "Separate entry line, shorter wait",

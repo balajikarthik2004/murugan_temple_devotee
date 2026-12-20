@@ -1,7 +1,7 @@
 import { useLanguage } from './Language'
 import { useState } from 'react'
 import {
-  ArrowRight, Check, Clock3, Flame, Flower2, Headphones, Info, Landmark, Minus, Moon, Plus, Sparkles, Sunrise, UsersRound,
+  ArrowRight, BadgePercent, Check, Clock3, Flame, Flower2, Headphones, Info, Landmark, Minus, Moon, Plus, Sparkles, Sunrise, UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import { bookings, isFamilyTicket, maxPeopleFor, priceFor, slotFor, type Ticket } from './festival'
@@ -114,7 +114,7 @@ export function Darshan() {
                     <div className="offer-head-titles">
                       <strong className="offer-name">{t(ticket.name)}</strong>
                       {ticket.subtitle && <span className="offer-subtitle">{t(ticket.subtitle)}</span>}
-                      {isSelected && ticket.tamil && (
+                      {family && ticket.tamil && (
                         <span className="offer-tamil" lang="ta">{ticket.tamil}</span>
                       )}
                     </div>
@@ -122,9 +122,15 @@ export function Darshan() {
                   </div>
 
                   <div className="offer-card-body">
+                    {ticket.id === 'special' && (
+                      <p className="kavadi-notice">
+                        <BadgePercent size={16} aria-hidden="true" />
+                        <strong>{t("Kavadi ticket FREE for devotees carrying Kavadi")}</strong>
+                      </p>
+                    )}
                     {BADGE[ticket.id] && <span className="offer-badge">{t(BADGE[ticket.id])}</span>}
                     {ticket.benefits && (
-                      <ul className="offer-includes">
+                      <ul className={family ? 'offer-includes family-benefits' : 'offer-includes'}>
                         {ticket.benefits.map(item => (
                           <li key={item}><Check size={14} strokeWidth={2.6} aria-hidden="true" />{t(item)}</li>
                         ))}
@@ -213,7 +219,7 @@ export function Darshan() {
             <a className="summary-cta" href={bookingHref}>
               <span className="summary-cta-price">{currency.format(totalAmount)}</span>
               <span className="summary-cta-sep" aria-hidden="true" />
-              <span>{t("Continue to payment")}</span>
+              <span>{t("Continue to booking")}</span>
               <ArrowRight size={17} aria-hidden="true" />
             </a>
           </div>

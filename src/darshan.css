@@ -1,5 +1,5 @@
 .darshan-panel {
-  padding: clamp(2rem, 4vw, 3.25rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.7rem, 3.5vw, 2.8rem) 0 clamp(1.3rem, 2.5vw, 2.1rem);
   background: #ffffff;
 }
 .darshan-wrap {
@@ -15,7 +15,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.25rem 2rem;
-  margin-bottom: 1.4rem;
+  margin-bottom: 1.1rem;
 }
 .darshan-eyebrow {
   font-family: var(--font-sans);
@@ -182,6 +182,17 @@
   display: flex;
   flex-direction: column;
 }
+.kavadi-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+  margin: 0 0 .75rem;
+  color: #941637;
+  font-size: .88rem;
+  line-height: 1.4;
+}
+.kavadi-notice svg { flex: none; margin-top: .1rem; }
+.darshan-offer:not(.is-selected) .offer-tamil { color: #96302f; }
 .offer-benefit {
   font-size: .83rem;
   line-height: 1.42;
@@ -215,6 +226,8 @@
   line-height: 1.35;
   color: #4a3830;
 }
+.family-benefits { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: .8rem; }
+.family-benefits li:nth-child(n+3) { grid-column: 1 / -1; }
 .offer-includes svg {
   flex: none;
   margin-top: 1px;
@@ -589,12 +602,24 @@ a.support-value:hover {
 }
 
 @media (max-width: 680px) {
+  .darshan-board { padding: .6rem; background: #faf1df; }
+  .darshan-offer:not(.is-selected) .offer-card-body { display: none; }
+  .darshan-offer:not(.is-selected) .offer-card-body:has(.kavadi-notice) { display: flex; }
+  .darshan-offer:not(.is-selected) .offer-card-body:has(.kavadi-notice) > :not(.kavadi-notice) { display: none; }
+  .darshan-offer:not(.is-selected) .kavadi-notice { margin-bottom: 0; }
+  .darshan-offer:not(.is-selected) .offer-tamil { color: #745329; }
+  .slot-option, .devotee-stepper button { min-height: 44px; }
+  .devotee-stepper button { min-width: 44px; }
+  .offer-slot-choice { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
   .darshan-timings-pill {
+    flex-wrap: wrap;
+    gap: .75rem;
     width: 100%;
     justify-content: space-between;
     border-radius: 14px;
     padding: .75rem 1rem;
   }
+  .timing-slash { display: none; }
   .darshan-summary-bar {
     flex-direction: column;
     align-items: stretch;

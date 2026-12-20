@@ -93,6 +93,18 @@ test('forwards reading and verifying one booking', async () => {
   assert.equal(verify.upstream[0].url, `/public/bookings/${REFERENCE}/verify`)
 })
 
+test('forwards the ticket picture, GET only, and labels a non-image answer JSON', async () => {
+  const read = await through('GET', `/api/bookings/${REFERENCE}/ticket.png`)
+  assert.equal(read.upstream[0].url, `/public/bookings/${REFERENCE}/ticket.png`)
+  assert.equal(read.upstream[0].headers.accept, 'image/png')
+  // The stub answers JSON, so the proxy must not call it an image.
+  assert.deepEqual(read.json, { ok: true, saw: `/public/bookings/${REFERENCE}/ticket.png` })
+
+  const posted = await through('POST', `/api/bookings/${REFERENCE}/ticket.png`, { body: {} })
+  assert.equal(posted.status, 404)
+  assert.equal(posted.upstream.length, 0)
+})
+
 test('refuses every staff and auth route', async () => {
   const forbidden = [
     ['GET', '/api/bookings'],
