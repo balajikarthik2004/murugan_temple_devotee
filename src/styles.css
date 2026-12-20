@@ -326,15 +326,14 @@ ul, ol { list-style: none; }
   transition: transform .25s, box-shadow .25s;
 }
 .ritual-card:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px #d8bb90, var(--shadow-lift); }
-.ritual-card img { display: block; width: 100%; aspect-ratio: 1.45; object-fit: cover; transition: transform .5s ease; }
-.ritual-card:nth-child(2) img { object-position: 75% center; }
-.ritual-card:hover img { transform: scale(1.04); }
+.ritual-card img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
 .ritual-copy {
-  position: absolute; inset: auto 0 0; padding: 2.6rem 1.1rem 1.1rem; color: #fff6ea;
-  background: linear-gradient(transparent, #3a0a12d9 46%, #2c060ceb);
+  padding: 1rem 1.15rem; border-top: 2px solid #cda25d;
+  background: #fffaf2;
 }
-.ritual-tamil { font-size: .92rem; color: var(--color-gold-light); margin-bottom: .15rem; }
-.ritual-card h3 { color: #fff6ea; font-size: clamp(1.1rem, 1.6vw, 1.38rem); text-wrap: balance; }
+.ritual-tamil { font-size: .85rem; color: #785729; margin-bottom: .2rem; }
+.ritual-card h3 { color: #531d29; font-size: clamp(1.15rem, 1.6vw, 1.45rem); text-wrap: balance; }
+.ritual-time { display: flex; align-items: center; gap: .4rem; margin-top: .55rem; color: #643f2d; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* --- ritual programme --------------------------------------------------- */
 

@@ -5,7 +5,8 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/api/bookings", "destination": "/api/proxy?route=" },
-    { "source": "/api/bookings/:route*", "destination": "/api/proxy?route=:route*" }
+    { "source": "/api/bookings/:route*", "destination": "/api/proxy?route=:route*" },
+    { "source": "/booking/:reference", "destination": "/index.html" }
   ],
   "headers": [
     {
