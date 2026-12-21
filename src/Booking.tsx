@@ -2,12 +2,13 @@ import { useLanguage } from './Language'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
   ArrowLeft, CalendarDays, Check, ChevronRight, Clock3, Copy, Download, MapPin,
-  Minus, Phone, Plus, RefreshCw, ShieldCheck, Ticket, UsersRound, X,
+  Minus, Plus, RefreshCw, ShieldCheck, Ticket, UsersRound, X,
 } from 'lucide-react'
 import {
-  byId, festivalCalendarUrl, isFamilyTicket, maxPeopleFor, priceFor, slotFor, type Ticket as Item,
+  byId, isFamilyTicket, maxPeopleFor, priceFor, slotFor, type Ticket as Item,
 } from './festival'
 import bookingVel from './assets/booking-vel.webp'
+import ticketHeader from './assets/ticket-header.png'
 import { useAvailability } from './availability'
 import { indianMobile } from './phone'
 import { pay, type Payer } from './razorpay'
@@ -348,28 +349,10 @@ function TicketCard({
   ref?: React.Ref<HTMLElement>
 }) {
   const { t } = useLanguage()
-  const [loadedReference, setLoadedReference] = useState('')
-  const hasArtwork = loadedReference === receipt.reference
   return (
     <section className="ticket-card" ref={ref} aria-label={t("Your Thaipusam ticket")}>
-      <img className="ticket-artwork" hidden={!hasArtwork}
-        src={`/api/bookings/${encodeURIComponent(receipt.reference)}/ticket.png`}
-        width={1080} height={1500}
-        alt={[t("Your Thaipusam ticket"), t(receipt.ticketName), receipt.reference].join(' · ')}
-        onLoad={() => setLoadedReference(receipt.reference)} onError={() => setLoadedReference('')} />
-      <details className="ticket-transcript" key={String(hasArtwork)} open={!hasArtwork}>
-      <summary>{t("Booking summary")}</summary>
-      <header className="ticket-banner">
-        <div>
-          <p className="ticket-temple">{t(VENUE.temple)}</p>
-          <p className="ticket-festival">
-            {t("Thaipusam 2027")} <span lang="ta">· தைப்பூசம்</span>
-          </p>
-        </div>
-        <p className="ticket-admits">
-          {t("Admits")} <strong>{receipt.people}</strong>
-        </p>
-      </header>
+      <img className="ticket-print-header" src={ticketHeader}
+        alt={t(VENUE.temple) + ' · ' + t("Thaipusam 2027") + ' · ' + t("Booking confirmed")} />
 
       <div className="ticket-body">
         <div className="ticket-main">
@@ -444,7 +427,6 @@ function TicketCard({
           {t("Show this ticket — printed or on your phone — at the entrance.")}
         </span>
       </footer>
-      </details>
     </section>
   )
 }
@@ -547,10 +529,10 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
             {receipt?.status === 'confirmed' ? <Check size={30} strokeWidth={2.6} /> : <Ticket size={28} />}
           </span>}
           <h3 ref={heading} tabIndex={-1}>
-            {t(error ? 'We could not check this booking' : !receipt ? 'Checking your booking…' : state!.title)}
+            {t(error ? 'We could not check this booking' : !receipt ? 'Checking your booking…' : confirmed ? 'Booking summary' : state!.title)}
           </h3>
           {error && <p className="booking-error" role="alert">{t(error)}</p>}
-          {receipt && !error && <p className="receipt-line">{t(state!.line)}</p>}
+          {receipt && !confirmed && !error && <p className="receipt-line">{t(state!.line)}</p>}
           {/* A confirmed booking carries its reference on the ticket below. */}
           {receipt && !confirmed && <>
             <div className="reference">
@@ -560,15 +542,13 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
             </div>
             <p className="receipt-keep">{t("Keep this reference — reopen this page any time to check your booking.")}</p>
           </>}
-          {confirmed && <p className="receipt-keep">
-            {t("Your ticket is below. Save or print it, or reopen this page any time — the code on it always shows the booking as it stands.")}
-          </p>}
         </div>
 
-        {confirmed && receipt
-          ? <TicketCard ref={ticketRef} receipt={receipt} item={item} holder={holder} />
-          : receipt &&
+        {confirmed && receipt && <TicketCard ref={ticketRef} receipt={receipt} item={item} holder={holder} />}
+        {receipt &&
             <dl className="receipt-detail">
+              {confirmed && <div><dt>{t("Booking reference")}</dt><dd>{receipt.reference}</dd></div>}
+              {confirmed && holder?.name && <div><dt>{t("Devotee")}</dt><dd>{holder.name}</dd></div>}
               <div><dt>{t("Booking")}</dt><dd>{t(item ? item.name : receipt.ticketName)}</dd></div>
               {receipt.slot
                 ? <div><dt>{t("Entry")}</dt><dd>{t(receipt.slot.label)}{receipt.slot.time && <> · {t(receipt.slot.time)}</>}</dd></div>
@@ -579,11 +559,6 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
               <div className="summary-total"><dt>{t("Total")}</dt><dd>{money(receipt.total)}</dd></div>
             </dl>}
 
-        {confirmed && !holder && <p className="ticket-nodetails">
-          <Phone size={13} aria-hidden="true" />
-          {t("This ticket was opened on a different device, so it does not carry the devotee's name. It is still valid — the reference and the code are what the entrance checks.")}
-        </p>}
-
         <div className="receipt-controls">
           {receipt && (
             <div className="receipt-actions">
@@ -593,9 +568,6 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
               {confirmed && <button type="button" className="button wine" onClick={saveTicket} disabled={saving}>
                 <Download size={16} aria-hidden="true" />{t(saving ? "Preparing ticket…" : "Download ticket")}
               </button>}
-              {confirmed && <a className="button gold" href={festivalCalendarUrl} target="_blank" rel="noopener noreferrer">
-                <CalendarDays size={16} aria-hidden="true" />{t("Add to Google Calendar")}
-              </a>}
               {receipt.status === 'cancelled' && <a className="button wine" href="#programme">{t("Start a new booking")} <ChevronRight size={18} aria-hidden="true" /></a>}
             </div>
           )}

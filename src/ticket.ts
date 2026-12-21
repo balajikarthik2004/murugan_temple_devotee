@@ -108,7 +108,7 @@ export function qrPath(text: string): { path: string; size: number } {
  * looks the same whichever way it is sent to paper.
  */
 const PRINT_CSS = `
-  @page { size: A4 portrait; margin: 14mm; }
+  @page { size: 105mm 148mm; margin: 4mm; }
   /* :root too, and !important: the site's own :root background is cream and
      outranks a plain html selector, which painted the rest of the sheet. */
   :root, html, body { margin: 0; padding: 0; background: #fff !important; }
@@ -122,13 +122,11 @@ const PRINT_CSS = `
   }
   .ticket-banner { background: #6d1023 !important; color: #fdeed3 !important; }
   .ticket-banner * { color: inherit !important; }
-  .ticket-body { grid-template-columns: minmax(0, 1fr) 13.5rem; }
-  .ticket-stub { border-top: 0; border-left: 2px dashed #b9a078; width: 13.5rem; }
-  .ticket-qr { width: 9rem; height: 9rem; }
+
 `
 
-/** A4 at 96dpi, so the ticket's own media queries see a page-sized viewport. */
-const A4 = { width: 794, height: 1123 }
+/** A6 at 96dpi, so the ticket's own media queries see a page-sized viewport. */
+const A6 = { width: 397, height: 559 }
 
 /**
  * Sends one ticket to the printer, on its own.
@@ -162,7 +160,7 @@ export function printTicket(ticket: HTMLElement, reference: string): void {
   // query as if it were the narrowest phone, and print the stacked layout.
   frame.style.cssText =
     `position:fixed;left:-10000px;top:0;border:0;opacity:0;` +
-    `width:${A4.width}px;height:${A4.height}px`
+    `width:${A6.width}px;height:${A6.height}px`
   frame.srcdoc =
     `<!DOCTYPE html><html lang="${document.documentElement.lang === 'ta' ? 'ta' : 'en'}"><head><meta charset="utf-8">` +
     `<title>${title}</title>${styles}<style>${PRINT_CSS}</style></head>` +
@@ -194,7 +192,7 @@ export function printTicket(ticket: HTMLElement, reference: string): void {
  *
  * The admin service draws the ticket card as a picture, the same one the
  * devotee gets on WhatsApp. This fetches it, turns it into a JPEG on a canvas,
- * and wraps that in a one-page A4 PDF, which the browser downloads as
+ * and wraps that in a one-page A6 PDF, which the browser downloads as
  * `Thaipusam-2027-ticket-….pdf`.
  *
  * Returns false when the picture cannot be had (the service is down, or the
@@ -237,12 +235,12 @@ export async function downloadTicket(reference: string): Promise<boolean> {
 }
 
 /**
- * The smallest valid PDF that shows one JPEG, centred near the top of an A4
+ * The smallest valid PDF that shows one JPEG, centred near the top of an A6
  * page. PDF reads JPEG as it is (DCTDecode), so no PDF library is needed.
  */
 export function jpegPdf(jpeg: Uint8Array, width: number, height: number, title: string): Blob {
   const encoder = new TextEncoder()
-  const page = { width: 595.28, height: 841.89, margin: 36 }
+  const page = { width: 297.64, height: 419.53, margin: 0 }
   const scale = Math.min(
     (page.width - 2 * page.margin) / width,
     (page.height - 2 * page.margin) / height
@@ -250,7 +248,7 @@ export function jpegPdf(jpeg: Uint8Array, width: number, height: number, title: 
   const w = width * scale
   const h = height * scale
   const x = (page.width - w) / 2
-  const y = page.height - page.margin - h
+  const y = (page.height - h) / 2
   const draw = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Ticket Do Q`
 
   const parts: Uint8Array[] = []
