@@ -348,8 +348,17 @@ function TicketCard({
   ref?: React.Ref<HTMLElement>
 }) {
   const { t } = useLanguage()
+  const [loadedReference, setLoadedReference] = useState('')
+  const hasArtwork = loadedReference === receipt.reference
   return (
     <section className="ticket-card" ref={ref} aria-label={t("Your Thaipusam ticket")}>
+      <img className="ticket-artwork" hidden={!hasArtwork}
+        src={`/api/bookings/${encodeURIComponent(receipt.reference)}/ticket.png`}
+        width={1080} height={1500}
+        alt={[t("Your Thaipusam ticket"), t(receipt.ticketName), receipt.reference].join(' · ')}
+        onLoad={() => setLoadedReference(receipt.reference)} onError={() => setLoadedReference('')} />
+      <details className="ticket-transcript" key={String(hasArtwork)} open={!hasArtwork}>
+      <summary>{t("Booking summary")}</summary>
       <header className="ticket-banner">
         <div>
           <p className="ticket-temple">{t(VENUE.temple)}</p>
@@ -435,6 +444,7 @@ function TicketCard({
           {t("Show this ticket — printed or on your phone — at the entrance.")}
         </span>
       </footer>
+      </details>
     </section>
   )
 }
