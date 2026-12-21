@@ -210,7 +210,7 @@ ul, ol { list-style: none; }
 .hero-photo {
   display: block; width: 100%; height: auto;
 }
-.hero::after {
+.hero::after, .hero-picture::after {
   content: ""; position: relative; align-self: stretch; pointer-events: none;
   background: linear-gradient(
     90deg,
@@ -221,6 +221,7 @@ ul, ol { list-style: none; }
     transparent 70%
   );
 }
+.hero-picture::after { display: none; }
 .hero-copy {
   z-index: 1;
   padding-block: clamp(32px, 4.5vw, 56px);
@@ -737,7 +738,18 @@ html:lang(ta) .offer-slot-choice { grid-template-columns: minmax(0, 1fr); }
   .header-links.open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .header-links a { display: grid; place-items: center; min-height: 44px; padding: .5rem .25rem; color: #70233a; font-size: .85rem; }
   :is(#programme, #events, #rituals, #visit) { scroll-margin-top: var(--header-height); }
-  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 1.5rem; background: linear-gradient(#fffcf5, #fff5df); }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-bottom: 1.5rem;
+    background: radial-gradient(ellipse at 95% 55%, #57383b 0%, transparent 64%), #351d21;
+  }
+  .hero::after { display: none; }
+  .hero-picture {
+    position: relative;
+    mask-image: linear-gradient(to bottom, black 74%, rgb(0 0 0 / 92%) 80%, rgb(0 0 0 / 45%) 91%, transparent);
+  }
+  .hero-picture::after { display: block; position: absolute; inset: 0; }
   .hero-photo { position: static; height: auto; }
   .hero-copy { display: contents; }
   .hero-heading { grid-area: 1 / 1; z-index: 1; width: 57%; margin-left: 5%; }
@@ -745,20 +757,15 @@ html:lang(ta) .offer-slot-choice { grid-template-columns: minmax(0, 1fr); }
   .hero h1 { margin-top: .35rem; font-size: clamp(1.4rem, 5.8vw, 2.4rem); }
   .hero h1 span { display: block; margin: .2em 0 0; font-size: .78em; font-weight: 700; color: #ffdf73; }
   .hero-copy > :not(.hero-heading) { width: 90%; margin-inline: auto; }
-  .hero-lead { max-width: none; color: #504039; margin-top: 1rem; font-size: .9375rem; line-height: 1.6; }
+  .hero-lead { max-width: none; margin-top: .55rem; font-size: .9375rem; line-height: 1.6; }
   .hero-actions { margin-top: 1rem; gap: .5rem; }
   .hero-actions .button { min-height: 46px; flex: 1 1 10rem; padding: .7rem; white-space: normal; text-align: center; }
-  .hero-btn-primary { background: #ffd35c; box-shadow: 0 3px 10px #8b59171f; }
-  .hero-btn-secondary, .hero-btn-secondary:hover { background: #fffdfa; color: #712239; border-color: #dcc6a8; }
-  .hero-info-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); width: 100%; gap: .8rem; margin-top: 1.1rem; padding: .85rem; background: #fffdfa; border-color: #ead9bd; box-shadow: none; }
+  .hero-info-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); width: 100%; gap: .8rem; margin-top: 1.1rem; padding: .85rem; }
   .hero-info-item { align-items: flex-start; gap: .5rem; }
   html:lang(ta) .hero-info-card { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
   .hero-info-item + .hero-info-item { border: 0; padding: 0; }
-  .hero-info-icon { width: 22px; height: 24px; color: #966012; border: 0; background: none; }
-  .hero-info-label { color: #765628; }
-  .hero-info-value { color: #46282a; font-size: .9rem; }
-  .hero-info-sub { color: #685953; }
-  .hero-info-sub.map-link { color: #850528; }
+  .hero-info-icon { width: 22px; height: 24px; border: 0; background: none; }
+  .hero-info-value { font-size: .9rem; }
   .ritual-grid { grid-template-columns: 1fr; gap: .7rem; }
   .ritual-card { display: grid; grid-template-columns: minmax(6rem, 32%) 1fr; }
   .ritual-card img { height: 100%; aspect-ratio: auto; }

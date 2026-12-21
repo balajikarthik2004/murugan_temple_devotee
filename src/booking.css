@@ -224,6 +224,12 @@
   transition: box-shadow .18s;
 }
 .booking-main input:not([type=radio]):focus { outline: none; box-shadow: 0 0 0 2px var(--color-copper); }
+.slot-select { margin-bottom: .75rem; }
+.slot-select select {
+  font: 600 max(.95rem, 16px) var(--font-sans); color: inherit; min-height: 42px; width: 100%;
+  border: 0; box-shadow: 0 0 0 1px #cbb59e; background: #fff; border-radius: 10px; padding: .5rem .75rem;
+}
+.slot-select select:focus { outline: none; box-shadow: 0 0 0 2px var(--color-copper); }
 .booking-main input::placeholder { color: #a8958a; }
 .booking-main input[aria-invalid="true"]:not([type=radio]) { border-color: #c4453a; box-shadow: 0 0 0 1px #c4453a; }
 .field-note { display: flex; align-items: center; gap: .4rem; margin-top: .7rem; font-size: .78rem; color: var(--color-ink-soft); }

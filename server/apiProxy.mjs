@@ -37,6 +37,12 @@ const ALLOWED = [
     pattern: /^\/api\/bookings\/([0-9a-f-]{36})\/ticket\.png$/i,
     to: (m) => `/public/bookings/${m[1]}/ticket.png`,
     image: true
+  },
+  // Places left per Free Darshan slot. Counts only; no booking is named.
+  {
+    method: 'GET',
+    pattern: /^\/api\/bookings\/availability\/([a-z]{1,20})$/,
+    to: (m) => `/public/bookings/availability/${m[1]}`
   }
 ]
 

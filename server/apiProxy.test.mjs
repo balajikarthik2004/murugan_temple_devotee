@@ -105,6 +105,22 @@ test('forwards the ticket picture, GET only, and labels a non-image answer JSON'
   assert.equal(posted.upstream.length, 0)
 })
 
+test('forwards slot availability, GET only, for a plain ticket id', async () => {
+  const read = await through('GET', '/api/bookings/availability/free')
+  assert.equal(read.upstream[0].url, '/public/bookings/availability/free')
+
+  for (const [method, path] of [
+    ['POST', '/api/bookings/availability/free'],
+    ['GET', '/api/bookings/availability/../../bookings'],
+    ['GET', '/api/bookings/availability/free/extra'],
+    ['GET', '/api/bookings/availability/']
+  ]) {
+    const answer = await through(method, path, method === 'POST' ? { body: {} } : {})
+    assert.equal(answer.status, 404, `${method} ${path}`)
+    assert.equal(answer.upstream.length, 0, `${method} ${path}`)
+  }
+})
+
 test('refuses every staff and auth route', async () => {
   const forbidden = [
     ['GET', '/api/bookings'],

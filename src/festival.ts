@@ -28,15 +28,18 @@ export type Ticket = {
   maxPeople?: number
   /** Time slots the devotee picks between; the first is the default. */
   slots?: Slot[]
+  /** Devotees each slot can take (Free Darshan). Places left come from the service. */
+  capacity?: number
   benefits?: string[]
 }
 
 /**
- * The three bookings the temple sells, and nothing else. One catalogue, shared
- * with the booking API so prices can never drift apart.
+ * The three paid bookings and the free, slot-limited darshan. One catalogue,
+ * shared with the booking API so prices can never drift apart.
  *
  * A booking is one of these, priced per person or per family ticket. There is
- * no donation. Free darshan is walk-up and is not booked here.
+ * no donation. Free Darshan costs nothing and is booked by time slot, each slot
+ * holding `capacity` devotees.
  */
 export const bookings = catalogue as unknown as Ticket[]
 export const byId = (id: string) => bookings.find(ticket => ticket.id === id)

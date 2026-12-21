@@ -74,18 +74,20 @@
   transform: rotate(18deg);
 }
 
-/* --- gold frame & 3-card grid ------------------------------------------- */
+/* --- ticket selector ------------------------------------------- */
 
 .darshan-board {
-  background: linear-gradient(180deg, #ecdba9, #e4ce96);
+  background: #faf6ee;
+  border: 1px solid #eadcc3;
   border-radius: 16px;
   padding: 1.15rem;
   box-shadow: 0 12px 32px rgba(74, 26, 16, 0.08);
 }
 .darshan-offers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .9rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: .75rem;
   margin: 0;
   padding: 0;
   border: 0;
@@ -95,10 +97,14 @@
 /* --- offer cards -------------------------------------------------------- */
 
 .darshan-offer {
+  --offer-padding: .8rem;
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: .45rem;
+  padding: var(--offer-padding);
+  border: 1px solid #e9dcca;
+  border-top: 3px solid #dfb975;
   border-radius: 14px;
   background: #ffffff;
   color: #3d1216;
@@ -110,6 +116,17 @@
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(45, 22, 10, 0.1);
 }
+.offer-select { display: block; cursor: pointer; }
+/* Extend the ticket radio's label across the card, beneath its slot controls. */
+.offer-select::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.darshan-details button { position: relative; z-index: 2; }
+.darshan-offer { isolation: isolate; }
 .darshan-offer:has(:focus-visible) {
   outline: 3px solid #820f2b;
   outline-offset: 2px;
@@ -119,8 +136,8 @@
   display: flex;
   align-items: flex-start;
   gap: .6rem;
-  padding: .7rem .8rem .25rem;
-  background: #fdf3ee;
+  padding: 0;
+  background: transparent;
   border-radius: 10px 10px 0 0;
 }
 .offer-head-icon {
@@ -164,6 +181,8 @@
   margin-top: .15rem;
 }
 .offer-radio-dot {
+  display: grid;
+  place-items: center;
   flex: none;
   width: 20px;
   height: 20px;
@@ -174,19 +193,26 @@
   transition: border-color .15s, background .15s;
 }
 
-.offer-card-body {
-  flex: 1;
-  padding: .3rem .8rem .8rem;
-  background: #fdf3ee;
-  border-radius: 0 0 10px 10px;
-  display: flex;
-  flex-direction: column;
+.darshan-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: .55rem;
+  margin-top: .65rem;
+  padding: .65rem 0 0;
+  border-top: 1px solid #efdfc9;
+  color: #3d1216;
+  cursor: default;
 }
+.darshan-inclusions { min-width: 0; }
+.darshan-inclusions .offer-badge { display: inline-block; }
+.darshan-inclusions .offer-includes { margin-bottom: 0; }
+
 .kavadi-notice {
   display: flex;
   align-items: flex-start;
   gap: .45rem;
-  margin: 0 0 .75rem;
+  margin: 0 0 .4rem;
   color: #941637;
   font-size: .88rem;
   line-height: 1.4;
@@ -226,7 +252,7 @@
   line-height: 1.35;
   color: #4a3830;
 }
-.family-benefits { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: .8rem; }
+.family-benefits { grid-template-columns: minmax(0, 1fr); }
 .family-benefits li:nth-child(n+3) { grid-column: 1 / -1; }
 .offer-includes svg {
   flex: none;
@@ -241,7 +267,7 @@
 /* Brahma Muhurtham: two selectable slots */
 .offer-slot-choice {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: .5rem;
   margin-top: auto;
 }
@@ -318,14 +344,17 @@
 }
 
 .offer-card-foot {
+  margin-top: auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
-  padding: .6rem .8rem .35rem;
+  padding: .6rem 0 0;
 }
 .offer-cap {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: .3rem;
   padding: .2rem .55rem;
@@ -351,50 +380,111 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* --- active (selected) maroon card -------------------------------------- */
-
+/* Selection keeps the ticket details on a light reading surface. */
 .darshan-offer.is-selected {
-  background: #820f2b;
-  color: #ffffff;
-  box-shadow: 0 10px 26px rgba(107, 15, 31, 0.28);
+  border-color: #831635;
+  background: #fffbf6;
+  box-shadow: 0 0 0 1px #831635, 0 5px 14px rgb(107 15 31 / 12%);
 }
-.darshan-offer.is-selected .offer-card-head {
-  background: transparent;
-  padding: .5rem .7rem .55rem;
+.darshan-offer.is-selected .offer-select {
+  margin: calc(-1 * var(--offer-padding)) calc(-1 * var(--offer-padding)) 0;
+  padding: var(--offer-padding) var(--offer-padding) .55rem;
+  background: linear-gradient(110deg, #72122e, #962243);
+  border-radius: 11px 11px 0 0;
 }
-.darshan-offer.is-selected .offer-head-icon {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(244, 196, 48, 0.45);
-  color: #f4c430;
+.darshan-offer.is-selected .darshan-details { margin-top: .1rem; border-color: transparent; }
+.darshan-offer.is-selected .offer-name,
+.darshan-offer.is-selected .offer-price b { color: white; }
+.darshan-offer.is-selected .offer-subtitle,
+.darshan-offer.is-selected .offer-tamil,
+.darshan-offer.is-selected .offer-price { color: #ffe4b7; }
+.darshan-offer.is-selected .offer-head-icon { background: #ffffff16; color: #ffdf90; border-color: #e5ba7380; }
+.darshan-offer.is-selected .offer-radio-dot { background: #ffdf90; border-color: #ffdf90; color: #69102b; }
+.darshan-offer .offer-tamil { color: #775329; }
+.offer-price b { color: #761b32; }
+
+.free-session-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35rem;
 }
-.darshan-offer.is-selected .offer-subtitle {
-  color: #f4c430;
+.free-session-tabs button {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: .12rem .3rem;
+  padding: .45rem .2rem;
+  border: 1px solid #e6c998;
+  border-radius: 9px;
+  color: #62401c;
+  background: #fff8e8;
+  cursor: pointer;
 }
-.darshan-offer.is-selected .offer-cap {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+.free-session-tabs b { font-size: .78rem; }
+.free-session-tabs small { width: 100%; font-size: .68rem; }
+.free-session-tabs button[aria-expanded="true"] { background: #821333; color: white; border-color: #821333; }
+.free-session-tabs button:disabled { opacity: .55; cursor: not-allowed; }
+.free-session-tabs button:focus-visible { outline: 2px solid #820f2b; outline-offset: 2px; }
+.free-slots {
+  margin-top: .8rem;
+  padding: .8rem;
+  border: 1px solid #e4c58b;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #fff4d8, #fffdf7);
 }
-.darshan-offer.is-selected .offer-name {
-  color: #ffffff;
+.free-slot-heading { display: flex; align-items: center; gap: .6rem; color: #781a34; margin-bottom: .55rem; }
+.free-slot-heading span { font-size: .75rem; }
+.free-slot-heading h3 { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.2; }
+.free-slot-grid {
+  display: grid; gap: .35rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.darshan-offer.is-selected .offer-radio-dot {
-  border: 4.5px solid #ffffff;
-  background: #820f2b;
+@media (min-width: 681px) {
+  .free-slot-grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 }
-.darshan-offer.is-selected .offer-card-body {
-  background: #ffffff;
-  border-radius: 10px;
-  padding: .7rem .8rem .8rem;
-  color: #3d1216;
+.free-slot {
+  display: grid; gap: .1rem; min-width: 0; padding: .35rem .45rem .4rem; text-align: left; cursor: pointer;
+  border: 1px solid #ead094; border-radius: 10px; background: #fffaf0; color: #3a1c08;
+  transition: background .15s, border-color .15s, box-shadow .15s, transform .15s;
 }
-.darshan-offer.is-selected .offer-card-foot {
-  padding: .6rem .7rem .35rem;
+.free-slot:hover:not(:disabled) { border-color: #c59b43; transform: translateY(-1px); }
+.free-slot:focus-visible { outline: 2px solid #820f2b; outline-offset: 2px; }
+.free-slot-time { font-size: .72rem; font-weight: 700; line-height: 1.25; font-variant-numeric: lining-nums tabular-nums; }
+.free-slot-left { font-size: .66rem; font-weight: 600; color: #2f7a3a; }
+.free-slot-bar { display: block; height: 3px; margin-top: .15rem; border-radius: 99px; background: #efe3cc; overflow: hidden; }
+.free-slot-bar i { display: block; height: 100%; border-radius: inherit; background: #3f9a4f; transition: width .4s ease; }
+.free-slot.is-low .free-slot-left { color: #b25f05; }
+.free-slot.is-low .free-slot-bar i { background: #e08a12; }
+.free-slot.is-on {
+  background: linear-gradient(135deg, #fff3d6, #f7e3b0);
+  border-color: #b58324; box-shadow: inset 0 0 0 1px #b58324;
 }
-.darshan-offer.is-selected .offer-price {
-  color: rgba(255, 255, 255, 0.8);
+.free-slot.is-full { cursor: not-allowed; opacity: .55; background: #f4efe9; border-style: dashed; }
+.free-slot.is-full .free-slot-left { color: #8b2b22; }
+.free-slot.is-full .free-slot-bar i { background: #b9a99a; }
+html:lang(ta) .darshan-board :is(.offer-subtitle, .offer-badge, .offer-slot-tag, .summary-label) {
+  letter-spacing: normal;
 }
-.darshan-offer.is-selected .offer-price b {
-  color: #ffffff;
+html:lang(ta) .darshan-offer :is(.offer-includes li, .kavadi-notice, .slot-option-text b, .free-session-tabs b) {
+  line-height: 1.55;
+}
+html:lang(ta) .darshan-offer .offer-price b { font-size: 1.25rem; }
+html:lang(ta) .darshan-offer .offer-slot-pill { border-radius: 9px; box-shadow: none; }
+html:lang(ta) .darshan-board :is(.free-session-tabs small, .slot-option-text small, .free-slot-time, .offer-slot-time) {
+  font-family: system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+@media (min-width: 961px) and (max-width: 1150px) {
+  html:lang(ta) .darshan-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .free-slot { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .free-slot, .free-slot-bar i { transition: none; }
 }
 
 /* --- bottom summary bar ------------------------------------------------- */
@@ -497,6 +587,8 @@
 .summary-cta:hover {
   background: #690b22;
 }
+.summary-cta.is-waiting { background: #b9a5a0; box-shadow: none; cursor: not-allowed; }
+.summary-cta.is-waiting .summary-cta-price { color: #ffffff; }
 .summary-cta:active {
   transform: translateY(1px);
 }
@@ -587,8 +679,9 @@ a.support-value:hover {
 
 @media (max-width: 960px) {
   .darshan-offers {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .support-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -602,10 +695,17 @@ a.support-value:hover {
 }
 
 @media (max-width: 680px) {
+  .darshan-offers { grid-template-columns: 1fr; gap: .6rem; }
+  .darshan-offer { --offer-padding: .65rem; }
+  .darshan-offer .offer-card-head, .darshan-offer.is-selected .offer-card-head { padding: 0; gap: .3rem; }
+  .offer-head-icon { display: none; }
+  .offer-radio-dot { width: 18px; height: 18px; }
+  .offer-name, .offer-cap { overflow-wrap: anywhere; }
+  .offer-card-foot { padding: .5rem 0 0; }
+  .offer-cap { white-space: normal; }
+  .offer-price { flex-wrap: wrap; }
+  .offer-price b { font-size: 1.15rem; }
   .darshan-board { padding: .6rem; background: #faf1df; }
-  .darshan-offer:not(.is-selected) .offer-card-body { display: none; }
-  .darshan-offer:not(.is-selected) .offer-card-body:has(.kavadi-notice) { display: flex; }
-  .darshan-offer:not(.is-selected) .offer-card-body:has(.kavadi-notice) > :not(.kavadi-notice) { display: none; }
   .darshan-offer:not(.is-selected) .kavadi-notice { margin-bottom: 0; }
   .darshan-offer:not(.is-selected) .offer-tamil { color: #745329; }
   .slot-option, .devotee-stepper button { min-height: 44px; }
