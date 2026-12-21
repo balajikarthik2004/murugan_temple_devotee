@@ -410,11 +410,10 @@
 
 /* A confirmed booking shows a full-width ticket instead of the two-up summary. */
 .receipt:has(.ticket-card) { grid-template-columns: minmax(0, 1fr); }
-.ticket-artwork:not([hidden]) { display: block; width: 100%; height: auto; }
-.ticket-transcript > summary { padding: .7rem 1rem; color: #72152a; cursor: pointer; font-weight: 600; }
-@media print {
-  .ticket-artwork:not([hidden]) { width: auto; max-width: 100%; max-height: 250mm; margin: auto; }
-  .ticket-artwork:not([hidden]) + .ticket-transcript, .ticket-transcript > summary { display: none; }
+@media screen {
+  .receipt > .ticket-card { display: none; }
+  .receipt:has(.ticket-card) { width: min(100%, 32rem); margin-inline: auto; }
+  .receipt-detail dd { min-width: 0; overflow-wrap: anywhere; }
 }
 
 .ticket-card {
@@ -428,6 +427,7 @@
   box-shadow: 0 0 0 1px #e3cfab, 0 10px 26px #7a52121a;
   overflow: hidden;
 }
+.ticket-print-header { display: block; width: 100%; height: auto; }
 
 /* The printed ticket's banner. Deliberately NOT .ticket-head: that class
    belongs to the booking option cards in step one, and a wine background on
@@ -510,7 +510,7 @@
    The ticket lives inside a modal that caps its height and hides its overflow,
    so both have to be undone here or the printer is handed half a ticket. */
 @media print {
-  @page { size: A4 portrait; margin: 14mm; }
+  @page { size: 105mm 148mm; margin: 4mm; }
 
   html, body { height: auto !important; overflow: visible !important; background: #fff; }
 
@@ -566,7 +566,10 @@
   .ticket-banner { background: #6d1023 !important; color: #fdeed3 !important; }
   .ticket-banner * { color: inherit !important; }
 
-  .ticket-body { grid-template-columns: minmax(0, 1fr) 13.5rem; }
-  .ticket-stub { border-top: 0; border-left: 2px dashed #b9a078; width: 13.5rem; }
-  .ticket-qr { width: 9rem; height: 9rem; }
+  .ticket-body { display: block; }
+  .ticket-main, .ticket-banner, .ticket-stub, .ticket-foot { padding: .4rem .65rem; }
+  .ticket-stub { border-left: 0; border-top: 1px dashed #b9a078; width: 100%; }
+  .ticket-qr { width: 22mm; height: 22mm; }
+  .receipt:has(.ticket-card) > :not(.ticket-card) { display: none !important; }
+
 }
