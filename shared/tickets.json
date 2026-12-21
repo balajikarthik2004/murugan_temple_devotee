@@ -9,12 +9,24 @@
     "maxPeople": 4,
     "slots": [
       { "id": "dawn", "label": "Brahma Muhurtham", "time": "4:00 – 6:00 AM" },
-      { "id": "anytime", "label": "Regular Special Darshan", "time": "6:00 AM – 1:30 PM · 3:00 PM – 6:00 PM" }
+      { "id": "r0600", "label": "Regular Special Darshan", "time": "6:00 – 7:30 AM" },
+      { "id": "r0730", "label": "Regular Special Darshan", "time": "7:30 – 9:00 AM" },
+      { "id": "r0900", "label": "Regular Special Darshan", "time": "9:00 – 10:30 AM" },
+      { "id": "r1030", "label": "Regular Special Darshan", "time": "10:30 AM – 12:00 PM" },
+      { "id": "r1200", "label": "Regular Special Darshan", "time": "12:00 – 1:30 PM" },
+      { "id": "r1530", "label": "Regular Special Darshan", "time": "3:30 – 5:00 PM" },
+      { "id": "r1700", "label": "Regular Special Darshan", "time": "5:00 – 6:30 PM" },
+      { "id": "r1830", "label": "Regular Special Darshan", "time": "6:30 – 8:00 PM" },
+      { "id": "r2000", "label": "Regular Special Darshan", "time": "8:00 – 9:00 PM" }
     ],
     "benefits": [
       "Family Archana",
       "Prasadam bag",
       "Up to 4 people per ticket"
+    ],
+    "sessions": [
+      { "label": "Brahma Muhurtham", "time": "4:00 – 6:00 AM" },
+      { "label": "Regular Special Darshan", "time": "6:00 AM – 1:30 PM · 3:30 PM – 9:00 PM" }
     ]
   },
   {
@@ -27,7 +39,17 @@
     "unit": "person",
     "benefits": [
       "Sankalpam in your name at the Homam",
-      "Special Darshan included"
+      "Special Darshan included",
+      "Family Archana",
+      "Prasadam bag"
+    ],
+    "sessions": [
+      { "label": "Homam", "time": "9:00 AM – 12:00 PM" }
+    ],
+    "slots": [
+      { "id": "h0900", "label": "Homam", "time": "9:00 – 10:00 AM" },
+      { "id": "h1000", "label": "Homam", "time": "10:00 – 11:00 AM" },
+      { "id": "h1100", "label": "Homam", "time": "11:00 AM – 12:00 PM" }
     ]
   },
   {
@@ -35,12 +57,29 @@
     "name": "Quick Darshan",
     "subtitle": "Darshan only",
     "tamil": "விரைவு தரிசனம்",
-    "time": "6:00 AM – 11:30 AM · 3:30 PM – 9:00 PM",
+    "time": "4:00 AM – 1:30 PM · 3:30 PM – 9:00 PM",
     "price": 100,
     "unit": "person",
     "benefits": [
       "Separate entry line, shorter wait",
       "Darshan only"
+    ],
+    "sessions": [
+      { "label": "Morning", "time": "4:00 AM – 1:30 PM" },
+      { "label": "Evening", "time": "3:30 – 9:00 PM" }
+    ],
+    "slots": [
+      { "id": "s0400", "label": "Morning", "time": "4:00 – 5:30 AM" },
+      { "id": "s0530", "label": "Morning", "time": "5:30 – 7:00 AM" },
+      { "id": "s0700", "label": "Morning", "time": "7:00 – 8:30 AM" },
+      { "id": "s0830", "label": "Morning", "time": "8:30 – 10:00 AM" },
+      { "id": "s1000", "label": "Morning", "time": "10:00 – 11:30 AM" },
+      { "id": "s1130", "label": "Morning", "time": "11:30 AM – 1:00 PM" },
+      { "id": "s1300", "label": "Morning", "time": "1:00 – 1:30 PM" },
+      { "id": "s1530", "label": "Evening", "time": "3:30 – 5:00 PM" },
+      { "id": "s1700", "label": "Evening", "time": "5:00 – 6:30 PM" },
+      { "id": "s1830", "label": "Evening", "time": "6:30 – 8:00 PM" },
+      { "id": "s2000", "label": "Evening", "time": "8:00 – 9:00 PM" }
     ]
   },
   {
@@ -65,6 +104,10 @@
       { "id": "s1700", "label": "Evening", "time": "5:00 – 6:30 PM" },
       { "id": "s1830", "label": "Evening", "time": "6:30 – 8:00 PM" },
       { "id": "s2000", "label": "Evening", "time": "8:00 – 9:00 PM" }
+    ],
+    "sessions": [
+      { "label": "Morning", "time": "4:00 AM – 1:30 PM" },
+      { "label": "Evening", "time": "3:30 – 9:00 PM" }
     ]
   }
 ]

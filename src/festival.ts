@@ -14,6 +14,8 @@ export const festivalCalendarUrl = 'https://calendar.google.com/calendar/render?
 }).toString()
 
 export type Slot = { id: string; label: string; time: string }
+/** A main slot shown on a card; its time slots are the ones whose `label` matches. */
+export type Session = { label: string; time: string }
 
 export type Ticket = {
   id: string
@@ -28,6 +30,8 @@ export type Ticket = {
   maxPeople?: number
   /** Time slots the devotee picks between; the first is the default. */
   slots?: Slot[]
+  /** Main slots shown on the card. One with several time slots opens them to choose from. */
+  sessions?: Session[]
   /** Devotees each slot can take (Free Darshan). Places left come from the service. */
   capacity?: number
   benefits?: string[]
@@ -54,6 +58,9 @@ export const priceFor = (ticket: Ticket, people: number) =>
   isFamilyTicket(ticket) ? ticket.price : ticket.price * people
 export const slotFor = (ticket: Ticket, id?: string) =>
   ticket.slots?.find(slot => slot.id === id) ?? ticket.slots?.[0]
+/** The time slots inside one main slot. */
+export const slotsIn = (ticket: Ticket, session: string) =>
+  ticket.slots?.filter(slot => slot.label === session) ?? []
 
 /** The booking most devotees take — flagged in the booking popup. */
 export const RECOMMENDED = 'brahma'

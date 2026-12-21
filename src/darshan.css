@@ -264,11 +264,10 @@
   color: #2f7a3a;
 }
 
-/* Brahma Muhurtham: two selectable slots */
+/* Main slots on every card: one row each. A row with time slots opens them below the cards. */
 .offer-slot-choice {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: .5rem;
+  gap: .4rem;
   margin-top: auto;
 }
 .slot-option {
@@ -303,6 +302,11 @@
   border-color: #b58324;
   box-shadow: inset 0 0 0 1px #b58324;
 }
+.slot-option-text { flex: 1; }
+.slot-option-more { margin-left: auto; transition: transform .2s ease; }
+.slot-option.is-open .slot-option-more { transform: rotate(180deg); }
+.slot-option:disabled { cursor: not-allowed; opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .slot-option-more { transition: none; } }
 
 .offer-slots {
   display: grid;
@@ -443,6 +447,8 @@
 }
 @media (min-width: 681px) {
   .free-slot-grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+  /* Morning and evening rows keep the same slot width. */
+  .free-slots.is-split .free-slot-grid { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
 }
 .free-slot {
   display: grid; gap: .1rem; min-width: 0; padding: .35rem .45rem .4rem; text-align: left; cursor: pointer;
@@ -451,6 +457,9 @@
 }
 .free-slot:hover:not(:disabled) { border-color: #c59b43; transform: translateY(-1px); }
 .free-slot:focus-visible { outline: 2px solid #820f2b; outline-offset: 2px; }
+.slot-part + .slot-part { margin-top: .55rem; }
+.slot-part-name { display: flex; align-items: center; gap: .3rem; margin: 0 0 .3rem; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a5a17; }
+.free-slot.is-plain { place-content: center; min-height: 2.4rem; text-align: center; }
 .free-slot-time { font-size: .72rem; font-weight: 700; line-height: 1.25; font-variant-numeric: lining-nums tabular-nums; }
 .free-slot-left { font-size: .66rem; font-weight: 600; color: #2f7a3a; }
 .free-slot-bar { display: block; height: 3px; margin-top: .15rem; border-radius: 99px; background: #efe3cc; overflow: hidden; }
