@@ -216,6 +216,7 @@
 .booking-fields .wide { grid-column: 1 / -1; }
 .field { display: grid; gap: .3rem; align-content: start; }
 .field-label { font-size: .84rem; font-weight: 700; color: var(--color-ink); }
+.field-optional { font-weight: 500; color: var(--color-ink-soft); }
 .field-error { display: block; margin-top: .3rem; font-size: .78rem; font-weight: 600; color: #9a2b22; }
 .booking-main fieldset { border: 0; }
 .booking-main input:not([type=radio]) {
@@ -262,6 +263,8 @@
   font-size: .82rem; line-height: 1.45; color: #3f5a42;
 }
 .payment-note svg { flex: none; margin-top: .1rem; }
+/* On the review step the note sits under the summary: keep a clear gap after the total. */
+.booking-summary + .payment-note { margin-top: 1rem; }
 .booking-error {
   margin-top: .85rem; padding: .65rem .9rem; border-radius: 10px;
   background: #fdf0ed; box-shadow: 0 0 0 1px #f0c7bd; color: #9a2b22; font-size: .85rem; line-height: 1.5;

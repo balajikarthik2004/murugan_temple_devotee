@@ -151,7 +151,9 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
       ticket: ticket.id,
       people,
       ...(slot ? { slot: slot.id } : {}),
-      name: name.trim(), email: email.trim(), phone: mobile ?? phone.trim(),
+      name: name.trim(), phone: mobile ?? phone.trim(),
+      // Email is optional: sent only when the devotee gave one.
+      ...(email.trim() ? { email: email.trim() } : {}),
     }
     const fingerprint = JSON.stringify(data)
     // A retry of the same details must reuse the key, so the server never
@@ -183,7 +185,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
     <aside className="booking-summary" data-step={step} aria-label={t("Booking summary")}>
       <p className="summary-kicker"><Ticket size={14} aria-hidden="true" />{t("Your booking")}</p>
       <h3>{t(label(ticket))}</h3>
-      {step === REVIEW && <p className="review-holder">{name.trim()} · {phone.trim()}<br />{email.trim()}</p>}
+      {step === REVIEW && <p className="review-holder">{name.trim()} · {phone.trim()}{email.trim() && <><br />{email.trim()}</>}</p>}
       <ul className="summary-facts">
         <li><CalendarDays size={13} aria-hidden="true" />{t("Fri, 22 January 2027")}</li>
         {slot
@@ -247,8 +249,8 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
               <label className="field wide"><span className="field-label">{t("Full name")}</span>
                 <input autoComplete="name" required maxLength={100} pattern=".*\S.*" placeholder={t("As it should appear on the ticket")}
                   value={name} onChange={field => setName(field.target.value)} /></label>
-              <label className="field"><span className="field-label">{t("Email address")}</span>
-                <input type="email" autoComplete="email" maxLength={254} required placeholder="you@example.com"
+              <label className="field"><span className="field-label">{t("Email address")} <span className="field-optional">({t("optional")})</span></span>
+                <input type="email" autoComplete="email" maxLength={254} placeholder="you@example.com"
                   value={email} onChange={field => setEmail(field.target.value)} /></label>
               <label className="field"><span className="field-label">{t("Mobile number")}</span>
                 <input ref={phoneInput} type="tel" inputMode="tel" autoComplete="tel-national" required maxLength={16} placeholder="98765 43210"
