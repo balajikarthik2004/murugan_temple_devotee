@@ -262,7 +262,9 @@ ul, ol { list-style: none; }
 .hero-btn-sep {
   width: 1px; height: 1.05em; background: rgba(36, 18, 8, 0.25); flex: none;
 }
-.hero-btn-price { font-weight: 700; }
+.hero-btn-arrow { flex: none; transition: transform .2s ease; }
+.hero-btn-primary:hover .hero-btn-arrow { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .hero-btn-arrow { transition: none; } }
 .hero-btn-secondary {
   background: rgba(38, 16, 12, 0.55); color: #fff8ee; font-weight: 600;
   font-size: clamp(.92rem, 1.08vw, .98rem);

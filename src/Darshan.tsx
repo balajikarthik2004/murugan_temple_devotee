@@ -1,11 +1,11 @@
 import { useLanguage } from './Language'
 import { useState } from 'react'
 import {
-  ArrowRight, BadgePercent, Check, Clock3, Flame, Flower2, HandHeart, Headphones, Info, Landmark, Minus, Moon, Plus, Sparkles, Sunrise, UsersRound,
+  ArrowRight, BadgePercent, Check, ChevronDown, Clock3, Flame, Flower2, HandHeart, Headphones, Info, Landmark, Minus, Moon, Plus, Sparkles, Sunrise, UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import { useAvailability, type Availability } from './availability'
-import { bookings, isFamilyTicket, maxPeopleFor, priceFor, slotFor, type Slot, type Ticket } from './festival'
+import { bookings, isFamilyTicket, maxPeopleFor, priceFor, slotsIn, type Slot, type Ticket } from './festival'
 import './darshan.css'
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
@@ -52,49 +52,82 @@ function renderTimeSlots(time: string, t: (s: string) => string, language: strin
   )
 }
 
-type Session = 'Morning' | 'Evening'
-const SESSIONS: { name: Session; Icon: LucideIcon }[] = [{ name: 'Morning', Icon: Sunrise }, { name: 'Evening', Icon: Moon }]
+/** Icon for a main slot or time slot, from its name. */
+function slotIcon(label: string): LucideIcon {
+  if (label === 'Evening') return Moon
+  if (label === 'Morning' || label === 'Brahma Muhurtham') return Sunrise
+  if (label === 'Homam') return Flame
+  return Clock3
+}
 
-function FreeSlots({ ticket, session, chosen, left, onPick, t }: {
-  ticket: Ticket; session: Session; chosen?: Slot; left: Availability | null
+/** Whether a time slot such as "3:30 – 5:00 PM" starts after the afternoon break. */
+function isEvening(slot: Slot) {
+  const match = slot.time.match(/^(\d{1,2}):\d{2}\s*(AM|PM)?\s*–\s*\d{1,2}:\d{2}\s*(AM|PM)$/)
+  if (!match) return false
+  const hour = Number(match[1]) % 12
+  return (match[2] ?? match[3]) === 'PM' && hour >= 3
+}
+
+/** The time slots inside one main slot, shown under the cards once it is chosen. */
+function SlotPanel({ ticket, session, chosen, left, onPick, t }: {
+  ticket: Ticket; session: string; chosen?: Slot; left: Availability | null
   onPick: (slot: Slot) => void; t: (s: string) => string
 }) {
   const { language } = useLanguage()
   const capacity = ticket.capacity ?? 0
   const placesText = (count: number) => (left ? t("{count} left") : t("{count} places")).replace('{count}', count.toLocaleString('en-IN'))
-  const Icon = session === 'Morning' ? Sunrise : Moon
+  const Icon = slotIcon(session)
+  const all = slotsIn(ticket, session)
+  const evening = all.filter(isEvening)
+  // A main slot that runs through the afternoon break shows its morning and evening apart.
+  const parts: [string | undefined, Slot[]][] = evening.length && evening.length < all.length
+    ? [['Morning', all.filter(slot => !isEvening(slot))], ['Evening', evening]]
+    : [[undefined, all]]
 
   return (
-    <section className="free-slots" id="free-session-slots" aria-labelledby="free-slot-title">
+    <section className={parts.length > 1 ? 'free-slots is-split' : 'free-slots'} id="slot-panel" aria-labelledby="slot-panel-title">
       <div className="free-slot-heading">
         <Icon size={20} aria-hidden="true" />
         <div>
           <span>{t(ticket.name)} · {t(session)}</span>
-          <h3 id="free-slot-title">{t("Choose a time slot")}</h3>
+          <h3 id="slot-panel-title">{t("Choose a time slot")}</h3>
         </div>
       </div>
-      <div className="free-slot-grid" role="radiogroup" aria-label={t("Choose a time slot") + ' · ' + t(session)}>
-        {ticket.slots?.filter(slot => slot.label === session).map(slot => {
-          const remaining = left?.[slot.id]
-          const full = remaining === 0
-          const low = remaining !== undefined && remaining > 0 && remaining <= capacity * 0.2
-          const on = chosen?.id === slot.id
-          const taken = remaining === undefined ? 0 : Math.min(1, Math.max(0, (capacity - remaining) / capacity))
-          return (
-            <button
-              type="button" role="radio" aria-checked={on} key={slot.id} disabled={full}
-              className={'free-slot' + (on ? ' is-on' : '') + (low ? ' is-low' : '') + (full ? ' is-full' : '')}
-              onClick={() => onPick(slot)}
-            >
-              <span className="free-slot-time">{cardTime(slot.time, language, t)}</span>
-              <span className="free-slot-left">{full ? t("Full") : placesText(remaining ?? capacity)}</span>
-              <span className="free-slot-bar" aria-hidden="true"><i style={{ width: `${taken * 100}%` }} /></span>
-            </button>
-          )
-        })}
-      </div>
+      {parts.map(([part, list]) => (
+        <div className="slot-part" key={part ?? session}>
+          {part && <p className="slot-part-name">{part === 'Evening' ? <Moon size={13} aria-hidden="true" /> : <Sunrise size={13} aria-hidden="true" />}{t(part)}</p>}
+          <div className="free-slot-grid" role="radiogroup" aria-label={t("Choose a time slot") + ' · ' + t(part ?? session)}>
+            {list.map(slot => {
+              const remaining = capacity ? left?.[slot.id] : undefined
+              const full = remaining === 0
+              const low = remaining !== undefined && remaining > 0 && remaining <= capacity * 0.2
+              const on = chosen?.id === slot.id
+              const taken = remaining === undefined ? 0 : Math.min(1, Math.max(0, (capacity - remaining) / capacity))
+              return (
+                <button
+                  type="button" role="radio" aria-checked={on} key={slot.id} disabled={full}
+                  className={'free-slot' + (on ? ' is-on' : '') + (low ? ' is-low' : '') + (full ? ' is-full' : '') + (capacity ? '' : ' is-plain')}
+                  onClick={() => onPick(slot)}
+                >
+                  <span className="free-slot-time">{cardTime(slot.time, language, t)}</span>
+                  {capacity > 0 && <>
+                    <span className="free-slot-left">{full ? t("Full") : placesText(remaining ?? capacity)}</span>
+                    <span className="free-slot-bar" aria-hidden="true"><i style={{ width: `${taken * 100}%` }} /></span>
+                  </>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ))}
     </section>
   )
+}
+
+/** On a phone the time slots open below every card: bring them into view. */
+function revealPanel() {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  setTimeout(() => document.getElementById('slot-panel')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }), 60)
 }
 
 export function Darshan() {
@@ -102,16 +135,25 @@ export function Darshan() {
   const [selected, setSelected] = useState(bookings[0]?.id ?? '')
   const [slots, setSlots] = useState<Record<string, string>>({})
   const [devotees, setDevotees] = useState(1)
-  const [session, setSession] = useState<Session>()
+  /** The main slot opened on each card. */
+  const [opened, setOpened] = useState<Record<string, string>>({})
 
   const freeTicket = bookings.find(b => b.capacity)
   const left = useAvailability(freeTicket?.id)
-  /** The slot chosen on a card; for a slot-limited booking, the first one not yet full. */
-  const chosenSlotFor = (ticket: Ticket) => {
-    const picked = slotFor(ticket, slots[ticket.id])
-    if (!ticket.capacity) return picked
-    const available = ticket.slots?.filter(slot => slot.label === session && left?.[slot.id] !== 0)
-    return available?.find(slot => slot.id === picked?.id) ?? available?.[0]
+  const isOpen = (ticket: Ticket, slot: Slot) => !ticket.capacity || left?.[slot.id] !== 0
+  /**
+   * The time slot chosen on a card. A card with main slots needs one chosen first,
+   * unless its first main slot is a single time (Brahma Muhurtham); inside it, the
+   * devotee's pick, else the first time slot not yet full.
+   */
+  const chosenSlotFor = (ticket: Ticket): Slot | undefined => {
+    const picked = ticket.slots?.find(slot => slot.id === slots[ticket.id])
+    if (!ticket.sessions) return picked ?? ticket.slots?.[0]
+    const first = ticket.sessions[0]?.label
+    const session = opened[ticket.id] ?? (first && slotsIn(ticket, first).length === 1 ? first : undefined)
+    if (!session) return undefined
+    const available = slotsIn(ticket, session).filter(slot => isOpen(ticket, slot))
+    return available.find(slot => slot.id === picked?.id) ?? available[0]
   }
 
   const activeTicket = bookings.find(b => b.id === selected) ?? bookings[0]
@@ -121,8 +163,11 @@ export function Darshan() {
   const maxPeople = Math.max(1, Math.min(maxPeopleFor(activeTicket), slotLeft ?? Infinity))
   const people = Math.min(devotees, maxPeople)
   const totalAmount = priceFor(activeTicket, people)
-  /** Free Darshan needs a session (and so a slot) picked before it can be booked. */
-  const needsSession = !!activeTicket.capacity && !activeSlot
+  /** A booking with time slots needs one picked before it can be booked. */
+  const needsSession = !!activeTicket.slots && !activeSlot
+  const openSession = opened[activeTicket.id]
+  const showPanel = !!openSession && slotsIn(activeTicket, openSession).length > 1
+  const waitingText = activeTicket.sessions?.[0]?.label === 'Morning' ? t("Choose morning or evening") : t("Choose a time slot")
   const bookingHref = `#book/${selected}/${people}` + (activeSlot ? `/${activeSlot.id}` : '')
 
   function choose(ticket: Ticket) {
@@ -158,40 +203,38 @@ export function Darshan() {
             </ul>
           )}
         </div>
-        {ticket.capacity ? (
-          <div className="free-session-tabs" role="group" aria-label={t("Choose morning or evening")}>
-            {SESSIONS.map(({ name, Icon }, index) => {
-              const open = ticket.slots?.some(slot => slot.label === name && left?.[slot.id] !== 0)
-              const expanded = selected === ticket.id && session === name
-              const hours = ticket.time?.split('·')[index]?.trim() ?? ''
-              return (
-                <button type="button" key={name} disabled={!open} aria-expanded={expanded}
-                  aria-controls={expanded ? 'free-session-slots' : undefined}
-                  onClick={() => { choose(ticket); setSession(name) }}>
-                  <Icon size={16} aria-hidden="true" /><b>{t(name)}</b>
-                  <small>{open ? cardTime(hours, language, t) : t("Full")}</small>
-                </button>
-              )
-            })}
-          </div>
-        ) : ticket.slots ? (
-          <div className="offer-slot-choice" role="radiogroup" aria-label={t("Choose a time slot")}>
-            {ticket.slots.map(slot => {
-              const on = selected === ticket.id && chosenSlot?.id === slot.id
+        {ticket.slots ? (
+          <div className="offer-slot-choice" role="group" aria-label={t("Choose a time slot")}>
+            {(ticket.sessions ?? ticket.slots).map(row => {
+              const inside = ticket.sessions ? slotsIn(ticket, row.label) : [row as Slot]
+              const expands = inside.length > 1
+              const here = selected === ticket.id && !!chosenSlot && inside.some(slot => slot.id === chosenSlot.id)
+              const expanded = expands && selected === ticket.id && opened[ticket.id] === row.label
+              const open = inside.some(slot => isOpen(ticket, slot))
+              const Icon = slotIcon(row.label)
+              const shown = here && expands ? chosenSlot.time : row.time
               return (
                 <button
                   type="button"
-                  role="radio"
-                  aria-checked={on}
-                  key={slot.id}
-                  className={on ? 'slot-option is-on' : 'slot-option'}
-                  onClick={() => pickSlot(slot)}
+                  key={row.label + row.time}
+                  disabled={!open}
+                  aria-pressed={here}
+                  aria-expanded={expands ? expanded : undefined}
+                  aria-controls={expanded ? 'slot-panel' : undefined}
+                  className={'slot-option' + (here ? ' is-on' : '') + (expanded ? ' is-open' : '')}
+                  onClick={() => {
+                    choose(ticket)
+                    if (ticket.sessions) setOpened(current => ({ ...current, [ticket.id]: row.label }))
+                    if (expands) revealPanel()
+                    else pickSlot(row as Slot)
+                  }}
                 >
-                  {slot.id === 'anytime' ? <Clock3 size={14} aria-hidden="true" /> : <Sunrise size={14} aria-hidden="true" />}
+                  <Icon size={14} aria-hidden="true" />
                   <span className="slot-option-text">
-                    <b>{t(slot.label)}</b>
-                    <small>{cardTime(slot.time, language, t)}</small>
+                    <b>{t(row.label)}</b>
+                    <small>{open ? cardTime(shown, language, t) : t("Full")}</small>
                   </span>
+                  {expands && <ChevronDown className="slot-option-more" size={15} aria-hidden="true" />}
                 </button>
               )
             })}
@@ -292,8 +335,8 @@ export function Darshan() {
             })}
           </fieldset>
 
-          {activeTicket.capacity && session && (
-            <FreeSlots ticket={activeTicket} session={session} chosen={activeSlot} left={left} t={t}
+          {showPanel && (
+            <SlotPanel ticket={activeTicket} session={openSession} chosen={activeSlot} left={left} t={t}
               onPick={slot => setSlots(current => ({ ...current, [activeTicket.id]: slot.id }))} />
           )}
 
@@ -330,7 +373,7 @@ export function Darshan() {
                 {t(activeTicket.name)}
               </strong>
               <span className="summary-meta">
-                {needsSession ? t("Choose morning or evening")
+                {needsSession ? waitingText
                   : <>{activeSlot ? `${t(activeSlot.label)} · ${t(activeSlot.time)}` : t(activeTicket.time ?? '')} · {t("22 Jan")}</>}
               </span>
             </div>

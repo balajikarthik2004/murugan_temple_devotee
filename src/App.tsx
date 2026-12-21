@@ -1,9 +1,9 @@
 import { useLanguage } from './Language'
 import { Booking, BookingReceipt } from './Booking'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, CalendarDays, Clock, Languages, MapPin, Menu, Phone, Ticket, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarDays, Clock, Languages, MapPin, Menu, Phone, Ticket, X } from 'lucide-react'
 import { Flourish } from './Art'
-import { bookings, byId, highlights, MAX_PEOPLE, programme } from './festival'
+import { byId, highlights, MAX_PEOPLE, programme } from './festival'
 import { Darshan } from './Darshan'
 import { Modal } from './Modal'
 import hero from './assets/hero-murugan.webp'
@@ -93,7 +93,7 @@ function Hero() {
         <a className="button hero-btn-primary" href="#programme">
           <span>{t("Book your darshan")}</span>
           <span className="hero-btn-sep" aria-hidden="true" />
-          <span className="hero-btn-price">₹{Math.min(...bookings.filter(ticket => ticket.price > 0).map(ticket => ticket.price))}</span>
+          <ArrowRight className="hero-btn-arrow" size={20} aria-hidden="true" />
         </a>
       </div>
       <aside className="hero-info-card" aria-label={t("Festival information")}>
