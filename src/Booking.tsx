@@ -5,10 +5,11 @@ import {
   Minus, Phone, Plus, RefreshCw, ShieldCheck, Ticket, UsersRound, X,
 } from 'lucide-react'
 import {
-  byId, festivalCalendarUrl, DONATIONS, isFamilyTicket, maxPeopleFor, priceFor, slotFor, type Ticket as Item,
+  byId, festivalCalendarUrl, isFamilyTicket, maxPeopleFor, priceFor, slotFor, type Ticket as Item,
 } from './festival'
 import bookingVel from './assets/booking-vel.webp'
-import { pay } from './razorpay'
+import { indianMobile } from './phone'
+import { pay, type Payer } from './razorpay'
 import {
   downloadTicket, forgetHolder, printTicket, qrPath, recallHolder, receiptUrl, rememberHolder,
   type TicketHolder,
@@ -89,7 +90,11 @@ function Rail({ step }: { step: number }) {
   </ol>
 }
 
-let checkoutIntent: string | undefined
+/**
+ * The booking just made on this page and who is paying for it. Held in memory only,
+ * so checkout can be prefilled without the email ever being stored on the device.
+ */
+let checkoutIntent: { reference: string; payer: Payer } | undefined
 
 export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBusy }: { ticket: Item; initialPeople?: number; initialSlot?: string } & Shared) {
   const { t } = useLanguage()
@@ -102,7 +107,8 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [amount, setAmount] = useState('')
+  const [phoneTouched, setPhoneTouched] = useState(false)
+  const phoneInput = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const pending = useRef(false)
@@ -112,11 +118,13 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
 
   // Always send a usable number, whatever is half-typed in the field.
   const people = Math.min(maxPeople, Math.max(1, Math.floor(Number(count)) || 1))
-  const rupees = Number(amount)
-  const donation = amount && rupees > 0 ? Math.round(rupees * 100) : 0
   const ticketTotal = priceFor(ticket, people) * 100
-  const total = ticketTotal + donation
+  const total = ticketTotal
   const panel = PANEL[step]
+  const mobile = indianMobile(phone)
+  const phoneProblem = phone.trim() && !mobile ? t('Enter a valid 10-digit mobile number') : ''
+  // The browser's own check (and its message) runs on Review, like the other fields.
+  useEffect(() => { phoneInput.current?.setCustomValidity(phoneProblem) }, [phoneProblem])
 
   useEffect(() => { onBusy(busy); return () => onBusy(false) }, [busy, onBusy])
   // Announce each panel, and put the keyboard back at the top of it.
@@ -140,8 +148,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
       ticket: ticket.id,
       people,
       ...(slot ? { slot: slot.id } : {}),
-      name: name.trim(), email: email.trim(), phone: phone.trim(),
-      donation,
+      name: name.trim(), email: email.trim(), phone: mobile ?? phone.trim(),
     }
     const fingerprint = JSON.stringify(data)
     // A retry of the same details must reuse the key, so the server never
@@ -160,7 +167,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
       // never echoes a name or a phone back, so this is the only way the ticket
       // can carry them. See ./ticket.ts.
       rememberHolder(result.reference, { name: data.name, phone: data.phone })
-      if (result.order) checkoutIntent = result.reference
+      if (result.order) checkoutIntent = { reference: result.reference, payer: { name: data.name, email: data.email, mobile: mobile ?? undefined } }
       location.replace('#booking/' + result.reference)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to connect. Please try again.')
@@ -183,7 +190,6 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
       </ul>
       <dl>
         <div><dt>{t(label(ticket))}{family ? ' · ' + t('Family ticket') : people > 1 && ' × ' + people}</dt><dd>{money(ticketTotal)}</dd></div>
-        {donation > 0 && <div><dt>{t("Donation")}</dt><dd>{money(donation)}</dd></div>}
         <div className="summary-total"><dt>{t("Total")}</dt><dd>{money(total)}</dd></div>
       </dl>
       {step === 0 && <p className="summary-trust"><ShieldCheck size={13} aria-hidden="true" />{t("Secure payment by Razorpay")}</p>}
@@ -223,7 +229,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
                   aria-label={t("Number of devotees")} onChange={field => setCount(field.target.value)} onBlur={() => setCount(String(people))} />
                 <button type="button" onClick={() => setCount(String(people + 1))} disabled={people >= maxPeople} aria-label={t("One devotee more")}><Plus size={15} /></button>
               </div>
-              <small>{t("Up to")} {maxPeople} {t(family ? "per ticket" : "per booking")}</small>
+              <small>{t(family ? "Up to {count} per ticket" : "Up to {count} per booking").replace('{count}', String(maxPeople))}</small>
             </div>
             <div className="booking-fields">
               <label className="field wide"><span className="field-label">{t("Full name")}</span>
@@ -232,9 +238,11 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
               <label className="field"><span className="field-label">{t("Email address")}</span>
                 <input type="email" autoComplete="email" maxLength={254} required placeholder="you@example.com"
                   value={email} onChange={field => setEmail(field.target.value)} /></label>
-              <label className="field"><span className="field-label">{t("Phone number")}</span>
-                <input type="tel" autoComplete="tel" required pattern="[+]?[0-9 \(\)\-]{7,20}" placeholder="+91 98765 43210"
-                  value={phone} onChange={field => setPhone(field.target.value)} /></label>
+              <label className="field"><span className="field-label">{t("Mobile number")}</span>
+                <input ref={phoneInput} type="tel" inputMode="tel" autoComplete="tel-national" required maxLength={16} placeholder="98765 43210"
+                  aria-invalid={phoneTouched && !!phoneProblem} aria-describedby={phoneTouched && phoneProblem ? 'phone-problem' : undefined}
+                  value={phone} onChange={field => setPhone(field.target.value)} onBlur={() => setPhoneTouched(true)} />
+                {phoneTouched && phoneProblem && <small className="field-error" id="phone-problem">{phoneProblem}</small>}</label>
             </div>
             <p className="field-note"><ShieldCheck size={14} aria-hidden="true" />{t("Used only to send this ticket and festival-day updates. Never shared.")}</p>
           </>}
@@ -254,26 +262,6 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
         {step === 0 && summary}
       </div>
 
-      {step === REVIEW && (
-        <fieldset className="donation-block" disabled={busy}>
-          <legend>{t("Optional donation")}</legend>
-          <p className="donation-lead">{t("Optional. Any amount you add is included in the same payment.")}</p>
-          <div className="chip-row">
-            {DONATIONS.map(value => {
-              const on = amount === String(value)
-              return <button type="button" key={value} className={on ? 'chosen' : undefined} aria-pressed={on}
-                onClick={() => setAmount(on ? '' : String(value))}>{money(value * 100)}</button>
-            })}
-            <label className="donation-other">
-              <span className="sr-only">{t("Another amount in rupees")}</span>
-              <i aria-hidden="true">₹</i>
-              <input type="number" min="1" max="999999" step="1" inputMode="numeric" placeholder={t("Other")}
-                value={amount}
-                onChange={field => setAmount(field.target.value)} />
-            </label>
-          </div>
-        </fieldset>
-      )}
       </div>
       <footer className="booking-foot">
         <p className="foot-total"><span>{t("Total payable")}</span><strong aria-live="polite">{money(total)}</strong></p>
@@ -475,13 +463,15 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
   }, [receipt?.status, id])
   useEffect(() => { onBusy(paying); return () => onBusy(false) }, [paying, onBusy])
 
-  const openPayment = useCallback(async () => {
+  const openPayment = useCallback(async (payer?: Payer) => {
     if (!receipt?.order || inCheckout.current) return
     inCheckout.current = true
     setPaying(true)
     setError('')
     try {
-      const payment = await pay(receipt.order, receipt.total, item?.name || 'Thaipusam ticket')
+      // A later "Pay now" on this device still knows the name and mobile from the booking.
+      const who = payer ?? { name: holder?.name, mobile: indianMobile(holder?.phone ?? '') ?? undefined }
+      const payment = await pay(receipt.order, receipt.total, item?.name || 'Thaipusam ticket', who)
       if (payment) {
         setReceipt(await readReceipt(await fetch('/api/bookings/' + encodeURIComponent(id) + '/verify', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payment),
@@ -489,11 +479,15 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
       } else setRefresh(value => value + 1)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Please check your booking status.') }
     finally { inCheckout.current = false; setPaying(false) }
-  }, [id, item, receipt])
+  }, [id, item, receipt, holder])
 
   // Carry straight on into checkout when the booking was just created here.
   useEffect(() => {
-    if (receipt?.order && checkoutIntent === id) { checkoutIntent = undefined; void openPayment() }
+    if (receipt?.order && checkoutIntent?.reference === id) {
+      const { payer } = checkoutIntent
+      checkoutIntent = undefined
+      void openPayment(payer)
+    }
   }, [receipt, id, openPayment])
 
   // A payment may also land through the gateway's webhook — look again, for a while.
@@ -570,7 +564,7 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
         <div className="receipt-controls">
           {receipt && (
             <div className="receipt-actions">
-              {receipt.order && <button type="button" className="button wine" onClick={openPayment} disabled={paying}>
+              {receipt.order && <button type="button" className="button wine" onClick={() => void openPayment()} disabled={paying}>
                 {paying ? t('Razorpay checkout open…') : t('Pay') + ' ' + money(receipt.total)}{!paying && <ChevronRight size={18} aria-hidden="true" />}
               </button>}
               {confirmed && <button type="button" className="button wine" onClick={saveTicket} disabled={saving}>

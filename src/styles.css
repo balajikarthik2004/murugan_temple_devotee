@@ -78,7 +78,7 @@ img, svg { max-width: 100%; }
 [lang="ta"] { font-family: var(--font-tamil); font-weight: 500; }
 
 h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 600; color: var(--color-wine); letter-spacing: -.012em; }
-h2 { font-size: clamp(2rem, 3.3vw, 3.1rem); line-height: 1.08; }
+h2 { font-size: clamp(1.75rem, 2.8vw, 2.6rem); line-height: 1.1; }
 h3 { font-size: clamp(1.1rem, 1.5vw, 1.32rem); line-height: 1.2; }
 p { margin: 0; }
 ul, ol, dl, dd, fieldset, legend, figure { margin: 0; padding: 0; }
@@ -159,6 +159,7 @@ ul, ol { list-style: none; }
   font-family: var(--font-display); font-size: clamp(.98rem, 1.55vw, 1.28rem);
   font-weight: 700; color: #8c5811; letter-spacing: -.012em;
 }
+@media (min-width: 751px) { html:not(:lang(ta)) .brand-name { white-space: nowrap; } }
 .brand-sub {
   font-family: var(--font-sans); font-size: .64rem; font-weight: 600;
   letter-spacing: .16em; text-transform: uppercase; color: #5b4c45; margin-top: 2px;
@@ -233,7 +234,7 @@ ul, ol { list-style: none; }
 }
 .hero h1 {
   font-family: var(--font-display); font-weight: 700;
-  font-size: clamp(2.8rem, 5.2vw, 4.5rem); line-height: 1.04;
+  font-size: clamp(2.5rem, 4.6vw, 3.9rem); line-height: 1.04;
   color: #f4c430; letter-spacing: -.02em; margin-top: .55rem;
 }
 .hero h1 span {
@@ -369,7 +370,7 @@ ul, ol { list-style: none; }
 }
 .programme-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.4vw, 2.85rem);
+  font-size: clamp(1.75rem, 2.8vw, 2.4rem);
   font-weight: 700;
   color: #7b1429;
   margin-bottom: clamp(1.35rem, 2.5vw, 2rem);
@@ -497,7 +498,7 @@ ul, ol { list-style: none; }
   }
   .programme-wrap { width: 89%; max-width: 1440px; }
   .programme-title {
-    font-size: clamp(2rem, 3vw, 2.8rem);
+    font-size: clamp(1.75rem, 2.6vw, 2.4rem);
     line-height: 1.1;
     margin-bottom: clamp(.75rem, 2vh, 1.5rem);
   }
@@ -511,7 +512,7 @@ ul, ol { list-style: none; }
   }
   .programme-list { gap: 0; }
   .programme-row {
-    grid-template-columns: 5.2rem 16px clamp(26px, 4.5vh, 38px) minmax(0, 1fr);
+    grid-template-columns: var(--time-col, 5.2rem) 16px clamp(26px, 4.5vh, 38px) minmax(0, 1fr);
     gap: clamp(.55rem, 1vw, 1rem);
     padding: .2rem clamp(.6rem, 1.5vw, 1.5rem);
     min-height: calc(clamp(39px, 6.6vh, 58px) + 3px);
@@ -528,7 +529,7 @@ ul, ol { list-style: none; }
   .programme-node::before { display: none; }
   .programme-row::before {
     content: ""; position: absolute;
-    left: calc(clamp(.6rem, 1.5vw, 1.5rem) + 5.2rem + clamp(.55rem, 1vw, 1rem) + 7.5px);
+    left: calc(clamp(.6rem, 1.5vw, 1.5rem) + var(--time-col, 5.2rem) + clamp(.55rem, 1vw, 1rem) + 7.5px);
     top: 0; bottom: 0; width: 1px; background: #d9b778;
   }
   .programme-row:first-child::before { top: 50%; }
@@ -541,7 +542,7 @@ ul, ol { list-style: none; }
   .programme-lamp { width: 130px; right: .5rem; opacity: .75; }
   .programme-temple { width: 90vw; opacity: .35; }
   .programme-row {
-    grid-template-columns: 4.8rem 12px 32px minmax(0, 1fr);
+    grid-template-columns: var(--time-col-sm, 4.8rem) 12px 32px minmax(0, 1fr);
     gap: .55rem;
     padding: .55rem .5rem;
   }
@@ -587,18 +588,18 @@ ul, ol { list-style: none; }
 .visit-media img { display: block; width: 100%; height: auto; aspect-ratio: 710 / 490; object-fit: cover; }
 .visit-eyebrow {
   display: flex; align-items: center; gap: 1.15em;
-  color: #694f47; font-size: clamp(.76rem, 1.15vw, 1.65rem); letter-spacing: .23em;
+  color: #694f47; font-size: clamp(.72rem, .9vw, .95rem); letter-spacing: .23em;
 }
 .visit-eyebrow::after { content: ""; width: 5em; height: 2px; background: #e8aa4d; }
-.visit-copy h2 { font: 700 clamp(2.4rem, 3.65vw, 5.2rem)/1.15 Georgia, serif; color: #850528; margin: .24em 0; }
-.visit-copy > p:not(.eyebrow) { color: #654e45; font-size: clamp(.96rem, 1.18vw, 1.65rem); line-height: 1.4; }
+.visit-copy h2 { font: 700 clamp(1.9rem, 2.9vw, 3.2rem)/1.15 Georgia, serif; color: #850528; margin: .24em 0; }
+.visit-copy > p:not(.eyebrow) { color: #654e45; font-size: clamp(.94rem, 1.05vw, 1.1rem); line-height: 1.5; }
 .visit-links { margin: 1.35vw 0 1.1vw; display: grid; gap: .38vw; }
 .visit-links li, .location { display: flex; align-items: center; gap: .72em; }
-.visit-links li { color: #191214; font-size: clamp(.95rem, 1.27vw, 1.8rem); font-weight: 600; }
+.visit-links li { color: #191214; font-size: clamp(.92rem, 1.1vw, 1.15rem); font-weight: 600; }
 .visit-links a:hover { color: #850528; text-decoration: underline; }
 .visit-icon { flex: none; display: grid; place-items: center; width: 2.05em; height: 2.05em; border-radius: .45em; background: #ffebcf; color: #86092d; }
 .visit-icon svg { width: 70%; height: 70%; }
-.location { border-top: 1px solid #e7ac52; width: fit-content; padding: .65em 1.75em 0 .18em; color: #850528; font-size: clamp(1rem, 1.45vw, 2rem); }
+.location { border-top: 1px solid #e7ac52; width: fit-content; padding: .65em 1.75em 0 .18em; color: #850528; font-size: clamp(.95rem, 1.2vw, 1.25rem); }
 .location svg { width: 1.55em; height: 1.55em; }
 .map-link { width: fit-content; font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
 .hero-info-sub.map-link { color: #ffe3a5; }
@@ -623,11 +624,11 @@ ul, ol { list-style: none; }
 .organiser-logo { align-self: stretch; display: grid; place-items: center; background: white; border-radius: 0 2.7vw 2.7vw 0; }
 .organiser-logo img { width: 78%; height: auto; }
 .organiser-copy { padding: 1.6vw 1vw 1.6vw 3.5vw; }
-.organiser small { display: flex; align-items: center; gap: .7em; font-size: clamp(.7rem, 1.15vw, 1.65rem); font-weight: 600; text-transform: uppercase; letter-spacing: .23em; }
+.organiser small { display: flex; align-items: center; gap: .7em; font-size: clamp(.7rem, .95vw, 1rem); font-weight: 600; text-transform: uppercase; letter-spacing: .23em; }
 .organiser small::before, .organiser small::after { content: ""; width: 2.3em; height: 2px; background: #eabd6b; }
-.organiser strong { display: block; font: 800 clamp(2rem, 3.68vw, 5.2rem)/1.06 var(--font-sans); margin-top: .08em; }
-.organiser p { font-size: clamp(.95rem, 1.65vw, 2.35rem); line-height: 1.3; }
-.organiser-cta { display: inline-flex; align-items: center; justify-content: center; gap: .45em; margin-right: 3.1vw; border: 2px solid white; border-radius: 999px; padding: .55em 1.38em; font-size: clamp(.95rem, 1.7vw, 2.4rem); font-weight: 600; }
+.organiser strong { display: block; font: 800 clamp(1.8rem, 3vw, 3.4rem)/1.06 var(--font-sans); margin-top: .08em; }
+.organiser p { font-size: clamp(.92rem, 1.3vw, 1.4rem); line-height: 1.35; }
+.organiser-cta { display: inline-flex; align-items: center; justify-content: center; gap: .45em; margin-right: 3.1vw; border: 2px solid white; border-radius: 999px; padding: .55em 1.38em; font-size: clamp(.9rem, 1.2vw, 1.2rem); font-weight: 600; }
 .organiser-cta svg { width: .95em; height: .95em; }
 .organiser-cta:hover { background: #ffffff22; }
 
@@ -673,6 +674,19 @@ html:lang(ta) {
 html:lang(ta) :is(.offer-tamil, .ritual-tamil, .ticket-festival span[lang="ta"]) { display: none; }
 html:lang(ta) :is(.brand, h1, h2, h3, .offer-name) { line-height: 1.45; letter-spacing: normal; }
 html:lang(ta) .festival-info { height: auto; min-height: 80px; }
+/* Tamil script sets larger than Latin at the same size, and its words are
+   longer: headings step down, and fixed-width spots get room to wrap. */
+html:lang(ta) .brand-name { font-size: clamp(.86rem, 1.1vw, .98rem); line-height: 1.25; }
+html:lang(ta) .header-links { font-size: .86rem; gap: clamp(12px, 1.6vw, 22px); }
+html:lang(ta) .programme-row { --time-col: 6.6rem; --time-col-sm: 5.6rem; }
+html:lang(ta) .programme-time { white-space: normal; text-align: center; line-height: 1.3; font-size: .76rem; }
+html:lang(ta) .family-benefits { grid-template-columns: minmax(0, 1fr); }
+html:lang(ta) .offer-slot-choice { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 751px) {
+  html:lang(ta) :is(h2, .darshan-header h2, .programme-title, .visit-copy h2, .organiser strong) { font-size: clamp(1.5rem, 2.3vw, 2.1rem); }
+  html:lang(ta) .hero h1 { font-size: clamp(2.2rem, 4vw, 3.3rem); }
+  html:lang(ta) :is(.ritual-card h3, .offer-name) { font-size: clamp(1rem, 1.3vw, 1.15rem); }
+}
 .language-switch {
   display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
   min-height: 40px; padding: .35rem .65rem; border: 1px solid #d8c8af; border-radius: 999px;

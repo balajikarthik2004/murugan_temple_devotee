@@ -1,5 +1,5 @@
 /* ===========================================================================
-   The booking popup — one card carrying a three-step form, the donation ask
+   The booking popup — one card carrying a two-step form, the review
    and the receipt. Only one panel shows at a time, which is what keeps the
    whole flow inside the viewport instead of turning it into a long scroll.
    Kept below Razorpay's own overlay on purpose (see Modal.tsx).
@@ -216,6 +216,7 @@
 .booking-fields .wide { grid-column: 1 / -1; }
 .field { display: grid; gap: .3rem; align-content: start; }
 .field-label { font-size: .84rem; font-weight: 700; color: var(--color-ink); }
+.field-error { display: block; margin-top: .3rem; font-size: .78rem; font-weight: 600; color: #9a2b22; }
 .booking-main fieldset { border: 0; }
 .booking-main input:not([type=radio]) {
   font: 400 max(.95rem, 16px) var(--font-sans); color: inherit; min-height: 42px; width: 100%;
@@ -224,6 +225,7 @@
 }
 .booking-main input:not([type=radio]):focus { outline: none; box-shadow: 0 0 0 2px var(--color-copper); }
 .booking-main input::placeholder { color: #a8958a; }
+.booking-main input[aria-invalid="true"]:not([type=radio]) { border-color: #c4453a; box-shadow: 0 0 0 1px #c4453a; }
 .field-note { display: flex; align-items: center; gap: .4rem; margin-top: .7rem; font-size: .78rem; color: var(--color-ink-soft); }
 .field-note svg { color: var(--color-gold); flex: none; }
 
@@ -239,77 +241,16 @@
   font-variant-numeric: lining-nums tabular-nums; font-weight: 700;
 }
 
-/* --- donation ------------------------------------------------------------ */
+/* --- review -------------------------------------------------------------- */
 
-/* No yes/no question: three amounts are offered, and picking one is the whole
-   answer. Clicking the chosen chip again clears it, so opting out needs no
-   extra control and no extra screen. */
-.donation-block {
-  flex: none; min-width: 0; margin: 0; border: 0;
-  padding: .65rem clamp(1rem, 2.6vw, 1.9rem); background: #fff6e6;
-}
-.donation-block legend { float: left; width: 100%; padding: 0; font-weight: 700; color: var(--color-wine); line-height: 1.35; }
-.donation-block .donation-lead { clear: both; padding-block: .25rem .45rem; }
 .booking-body.booking-review { grid-template-columns: minmax(0, 1fr); }
 .booking-review .booking-summary { order: 0; border: 1px solid #ead8bc; border-radius: 12px; padding: .85rem 1rem; }
 .booking-review .booking-summary dl { display: block; }
 .review-holder { color: var(--color-ink-soft); font-size: .87rem; overflow-wrap: anywhere; }
-.chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.chip-row button {
-  display: inline-flex; align-items: center; gap: .4rem; cursor: pointer;
-  padding: .62rem 1.3rem; border: 0; border-radius: 999px; background: #fff;
-  box-shadow: 0 0 0 1px #d9c5ad; color: var(--color-ink);
-  font: 700 1.05rem var(--font-sans); font-variant-numeric: lining-nums tabular-nums;
-  transition: box-shadow .18s, background .18s, color .18s, transform .18s;
-}
-.chip-row button:hover { box-shadow: 0 0 0 1px #c09a5c; transform: translateY(-1px); }
-.chip-row button.chosen {
-  background: linear-gradient(145deg, #8d2334, #610d1b); color: #fff6ea;
-  box-shadow: 0 0 0 1px #610d1b, 0 6px 16px #610d1b33;
-}
-.donation-other {
-  display: inline-flex; align-items: center; gap: .1rem; padding-left: .95rem;
-  border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #d9c5ad;
-  transition: box-shadow .18s;
-}
-.donation-other:focus-within { box-shadow: 0 0 0 2px var(--color-copper); }
-.donation-other i { font: 700 1rem var(--font-sans); color: var(--color-ink-soft); }
-.donation-other input {
-  width: 6rem; min-height: 42px; padding: .3rem .9rem .3rem .25rem;
-  border: 0; border-radius: 999px; background: none; box-shadow: none;
-  font: 700 1rem var(--font-sans); font-variant-numeric: lining-nums tabular-nums;
-}
-.donation-other input:focus { outline-offset: -2px; }
-@media (min-width: 751px) {
-  .review-form {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  .review-form .donation-block {
-    padding: 1.35rem 1rem;
-    border-left: 1px solid #e8d5b7;
-    background: linear-gradient(155deg, #fff8eb, #fbf0dd);
-    overflow-y: auto;
-    min-height: 0;
-  }
-  .review-form .donation-block legend {
-    font: 700 1.18rem/1.35 var(--font-display);
-  }
-  .review-form .donation-lead { padding-block: .6rem 1rem; line-height: 1.45; }
-  .review-form .chip-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .review-form .chip-row button { justify-content: center; min-height: 44px; padding-inline: .25rem; }
-  .review-form .donation-other { padding-left: .55rem; }
-  .review-form .donation-other input { min-width: 0; width: 100%; padding-right: .2rem; }
-  .review-form .booking-foot { grid-column: 1 / -1; }
-}
-.donation-lead { display: flex; align-items: center; gap: .45rem; font-size: .84rem; color: var(--color-ink-soft); }
-.donation-lead svg { flex: none; color: var(--color-wine); }
-
 .payment-note {
   display: flex; align-items: flex-start; gap: .5rem; padding: .7rem .85rem;
-  /* Last in the donation panel: sits at its foot, level with the aside's own
-     reassurance line, instead of leaving a hollow under the chips. */
+  /* Sits at the foot of the review panel, level with the aside's own
+     reassurance line. */
   margin-top: auto;
   border-radius: 11px; background: #f4f8f3; box-shadow: 0 0 0 1px #d8e4d6;
   font-size: .82rem; line-height: 1.45; color: #3f5a42;
@@ -436,9 +377,6 @@
   .review-form .booking-content { display: block; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .review-form .booking-body { overflow: visible; }
   .review-form .summary-facts { display: grid; gap: .35rem; }
-  .review-form .donation-block { padding: .85rem 1rem 1rem; }
-  .review-form .donation-lead { line-height: 1.6; padding-bottom: .75rem; }
-  .donation-block .chip-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
   .review-form .booking-foot { display: grid; gap: .45rem; }
   .review-form .foot-total { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
   .review-form .foot-total span { letter-spacing: normal; line-height: 1.5; }
@@ -446,9 +384,6 @@
   .review-form .foot-actions button { width: 100%; padding-inline: .6rem; }
   .review-form .foot-actions .button { flex-wrap: wrap; }
   .head-vel { display: none; }
-  .donation-block .chip-row button { justify-content: center; min-height: 44px; padding: .35rem .1rem; font-size: .94rem; }
-  .donation-other { padding-left: .4rem; }
-  .donation-other input { min-width: 0; width: 100%; padding-right: .2rem; }
   .close-booking { width: 44px; height: 44px; }
   .booking-main input:not([type=radio]), .booking-main select { font-size: 1rem; }
   .booking-foot .button, .booking-foot .ghost-button { min-height: 44px; white-space: normal; }

@@ -2,10 +2,9 @@
   {
     "id": "brahma",
     "name": "Special Darshan",
-    "subtitle": "Vishwaroopa Darshan",
     "tamil": "சிறப்பு தரிசனம்",
     "time": "4:00 – 6:00 AM",
-    "price": 1501,
+    "price": 1000,
     "unit": "ticket",
     "maxPeople": 4,
     "slots": [
@@ -37,7 +36,7 @@
     "subtitle": "Darshan only",
     "tamil": "விரைவு தரிசனம்",
     "time": "6:00 AM – 11:30 AM · 3:30 PM – 9:00 PM",
-    "price": 101,
+    "price": 100,
     "unit": "person",
     "benefits": [
       "Separate entry line, shorter wait",
