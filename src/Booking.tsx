@@ -8,6 +8,7 @@ import {
   byId, festivalCalendarUrl, isFamilyTicket, maxPeopleFor, priceFor, slotFor, type Ticket as Item,
 } from './festival'
 import bookingVel from './assets/booking-vel.webp'
+import { useAvailability } from './availability'
 import { indianMobile } from './phone'
 import { pay, type Payer } from './razorpay'
 import {
@@ -104,6 +105,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
   const [count, setCount] = useState(String(Math.min(initialPeople, maxPeople)))
   const [slotId, setSlotId] = useState(slotFor(ticket, initialSlot)?.id)
   const slot = slotFor(ticket, slotId)
+  const left = useAvailability(ticket.capacity ? ticket.id : undefined)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -192,7 +194,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
         <div><dt>{t(label(ticket))}{family ? ' · ' + t('Family ticket') : people > 1 && ' × ' + people}</dt><dd>{money(ticketTotal)}</dd></div>
         <div className="summary-total"><dt>{t("Total")}</dt><dd>{money(total)}</dd></div>
       </dl>
-      {step === 0 && <p className="summary-trust"><ShieldCheck size={13} aria-hidden="true" />{t("Secure payment by Razorpay")}</p>}
+      {step === 0 && total > 0 && <p className="summary-trust"><ShieldCheck size={13} aria-hidden="true" />{t("Secure payment by Razorpay")}</p>}
     </aside>
   )
 
@@ -212,7 +214,16 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
           </h3>
 
           {step === 0 && <>
-            {ticket.slots && <div className="slot-row" role="radiogroup" aria-label={t("Choose a time slot")}>
+            {ticket.slots && ticket.slots.length > 3 && <label className="field wide slot-select"><span className="field-label">{t("Time slot")}</span>
+              <select value={slot?.id} onChange={field => setSlotId(field.target.value)}>
+                {ticket.slots.map(option => {
+                  const full = left?.[option.id] === 0 && option.id !== slot?.id
+                  return <option key={option.id} value={option.id} disabled={full}>
+                    {t(option.label)} · {t(option.time)}{full ? ' · ' + t('Full') : ''}
+                  </option>
+                })}
+              </select></label>}
+            {ticket.slots && ticket.slots.length <= 3 && <div className="slot-row" role="radiogroup" aria-label={t("Choose a time slot")}>
               {ticket.slots.map(option => {
                 const on = slot?.id === option.id
                 return <button type="button" role="radio" aria-checked={on} key={option.id}
@@ -250,7 +261,9 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
           {step === REVIEW && <>
             {summary}
               <p className="payment-note">
-                <ShieldCheck size={15} aria-hidden="true" />{t("Razorpay opens securely over this page. Your card details never reach the temple.")}
+                <ShieldCheck size={15} aria-hidden="true" />{total === 0
+                  ? t("No payment needed. Your ticket is confirmed straight away.")
+                  : t("Razorpay opens securely over this page. Your card details never reach the temple.")}
               </p>
           </>}
 
@@ -283,7 +296,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
                 {t("Review booking")}<ChevronRight size={18} aria-hidden="true" />
               </button>
             : <button key="confirm" type="submit" className="button wine" disabled={busy}>
-                {busy ? t('Processing…') : <>{t("Pay")} <b className="amt">{money(total)}</b></>}
+                {busy ? t('Processing…') : total === 0 ? t("Confirm booking") : <>{t("Pay")} <b className="amt">{money(total)}</b></>}
                 {!busy && <ChevronRight size={18} aria-hidden="true" />}
               </button>}
         </div>

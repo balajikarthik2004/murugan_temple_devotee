@@ -42,5 +42,29 @@
       "Separate entry line, shorter wait",
       "Darshan only"
     ]
+  },
+  {
+    "id": "free",
+    "name": "Free Darshan",
+    "subtitle": "Book a time slot",
+    "tamil": "இலவச தரிசனம்",
+    "time": "4:00 AM – 1:30 PM · 3:30 PM – 9:00 PM",
+    "price": 0,
+    "unit": "person",
+    "maxPeople": 10,
+    "capacity": 200,
+    "slots": [
+      { "id": "s0400", "label": "Morning", "time": "4:00 – 5:30 AM" },
+      { "id": "s0530", "label": "Morning", "time": "5:30 – 7:00 AM" },
+      { "id": "s0700", "label": "Morning", "time": "7:00 – 8:30 AM" },
+      { "id": "s0830", "label": "Morning", "time": "8:30 – 10:00 AM" },
+      { "id": "s1000", "label": "Morning", "time": "10:00 – 11:30 AM" },
+      { "id": "s1130", "label": "Morning", "time": "11:30 AM – 1:00 PM" },
+      { "id": "s1300", "label": "Morning", "time": "1:00 – 1:30 PM" },
+      { "id": "s1530", "label": "Evening", "time": "3:30 – 5:00 PM" },
+      { "id": "s1700", "label": "Evening", "time": "5:00 – 6:30 PM" },
+      { "id": "s1830", "label": "Evening", "time": "6:30 – 8:00 PM" },
+      { "id": "s2000", "label": "Evening", "time": "8:00 – 9:00 PM" }
+    ]
   }
 ]

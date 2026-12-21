@@ -15,7 +15,7 @@ import templeEmblem from './assets/temple-emblem.png'
 import ritualLamp from './assets/ritual-lamp.png'
 import ritualTemple from './assets/ritual-temple.png'
 import abhishekamImg from './assets/abhishekam.webp'
-import kavadiImg from './assets/kavadi.png'
+import kavadiImg from './assets/kavadi-dance.webp'
 import annadanamImg from './assets/annadanam.webp'
 
 const templeMapUrl = 'https://www.google.com/maps?fvr=1&pvq=Cg0vZy8xMXdmcDgzM2d3&vet=10CAAQoqAOahcKEwiQ9fOdmOKYAxUAAAAAHQAAAAAQGA..i&cs=0&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x3bae770072a144fd:0xbee1307c2a3c6335'
@@ -93,7 +93,7 @@ function Hero() {
         <a className="button hero-btn-primary" href="#programme">
           <span>{t("Book your darshan")}</span>
           <span className="hero-btn-sep" aria-hidden="true" />
-          <span className="hero-btn-price">₹{Math.min(...bookings.map(ticket => ticket.price))}</span>
+          <span className="hero-btn-price">₹{Math.min(...bookings.filter(ticket => ticket.price > 0).map(ticket => ticket.price))}</span>
         </a>
       </div>
       <aside className="hero-info-card" aria-label={t("Festival information")}>
