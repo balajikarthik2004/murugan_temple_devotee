@@ -3,12 +3,12 @@ import { Booking, BookingReceipt } from './Booking'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, CalendarDays, Clock, Languages, MapPin, Menu, Phone, Ticket, X } from 'lucide-react'
 import { Flourish } from './Art'
-import { byId, highlights, MAX_PEOPLE, programme } from './festival'
+import { bookings, byId, highlights, MAX_PEOPLE, programme } from './festival'
 import { Darshan } from './Darshan'
 import { Modal } from './Modal'
 import hero from './assets/hero-murugan.webp'
 import laptopHero from './assets/hero-murugan-wide.jpg'
-import visit from './assets/visit-hill.webp'
+import visit from './assets/visit-hill.png'
 import peacock from './assets/visit-peacock.webp'
 import organiser from './assets/organiser.svg'
 import templeEmblem from './assets/temple-emblem.png'
@@ -93,7 +93,7 @@ function Hero() {
         <a className="button hero-btn-primary" href="#programme">
           <span>{t("Book your darshan")}</span>
           <span className="hero-btn-sep" aria-hidden="true" />
-          <span className="hero-btn-price">₹101</span>
+          <span className="hero-btn-price">₹{Math.min(...bookings.map(ticket => ticket.price))}</span>
         </a>
       </div>
       <aside className="hero-info-card" aria-label={t("Festival information")}>
@@ -218,7 +218,7 @@ function Visit() {
       <aside className="organiser" aria-label={t("Event organiser")}>
         <div className="organiser-logo"><img src={organiser} alt={t("Oh My God — Yours Spiritually")} loading="lazy" /></div>
         <div className="organiser-copy">
-          <small>{t("Organised & powered by")}</small>
+          <small>{t("Powered by")}</small>
           <strong>OH MY GOD</strong>
           <p>{t("Divine experiences, thoughtfully connected")}</p>
         </div>

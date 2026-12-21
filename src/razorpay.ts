@@ -2,7 +2,11 @@ type PaymentResult = { razorpay_order_id: string; razorpay_payment_id: string; r
 type Options = {
   key: string; order_id: string; amount: number; currency: 'INR'; name: string; description: string
   theme: { color: string }; handler: (result: PaymentResult) => void; modal: { ondismiss: () => void }
+  prefill?: { name?: string; email?: string; contact?: string }
+  readonly?: { contact?: boolean }
 }
+/** What the devotee already gave us, so checkout does not ask for it again. */
+export type Payer = { name?: string; email?: string; mobile?: string }
 declare global { interface Window { Razorpay?: new (options: Options) => { open(): void } } }
 let sdk: Promise<void> | undefined
 function loadCheckout() {
@@ -17,13 +21,19 @@ function loadCheckout() {
   })
   return sdk
 }
-export async function pay(order: { id: string; key: string }, amount: number, description: string) {
+export async function pay(order: { id: string; key: string }, amount: number, description: string, payer: Payer = {}) {
   await loadCheckout()
   return new Promise<PaymentResult | null>(resolve => {
     const checkout = new window.Razorpay!({
       key: order.key, order_id: order.id, amount, currency: 'INR', description,
       name: 'Azhagan Murugan Temple', theme: { color: '#690e1c' },
-      handler: resolve, modal: { ondismiss: () => resolve(null) }
+      handler: resolve, modal: { ondismiss: () => resolve(null) },
+      // With the contact prefilled, checkout skips its own "Contact details" step.
+      // It is locked because the WhatsApp ticket goes to the number on the booking.
+      ...(payer.mobile ? {
+        prefill: { name: payer.name, email: payer.email, contact: '+91' + payer.mobile },
+        readonly: { contact: true },
+      } : payer.name || payer.email ? { prefill: { name: payer.name, email: payer.email } } : {}),
     })
     checkout.open()
   })

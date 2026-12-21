@@ -16,14 +16,14 @@ Three bookings, and nothing else:
 
 | Booking | Tamil | Price | When |
 | --- | --- | --- | --- |
-| Brahma Muhurtham – Vishwaroopa Darshan | பிரம்ம முகூர்த்தம் | ₹1,501 per family ticket (up to 4) | 4:00 – 6:00 AM, or any time |
-| Homam Participation + Special Darshan | ஹோமம் + சிறப்பு தரிசனம் | ₹2,000 per devotee (Sankalpam) | 9:00 AM – 12:00 PM |
-| Special Darshan | சிறப்பு தரிசனம் | ₹100 per devotee (darshan only) | 6:00 – 11:30 AM · 3:30 – 9:00 PM |
+| Special Darshan – Vishwaroopa Darshan (`brahma`) | சிறப்பு தரிசனம் | ₹1,000 per family ticket (up to 4) | Brahma Muhurtham 4:00 – 6:00 AM, or Regular Special Darshan |
+| Homam & Special Darshan (`homam`) | ஹோமம் + சிறப்பு தரிசனம் | ₹2,000 per devotee (Sankalpam) | 9:00 AM – 12:00 PM |
+| Quick Darshan (`special`) | விரைவு தரிசனம் | ₹100 per devotee (darshan only) | 6:00 – 11:30 AM · 3:30 – 9:00 PM |
 
 Brahma Muhurtham is a family ticket: Family Archana and one Prasadam bag, one price for
 up to 4 people, booked for the 4–6 AM Vishwaroopa slot (`dawn`) or `anytime`. The other
-two are priced per devotee (up to 20). Every booking can add an optional
-donation. There are no add-ons. Free darshan is walk-up and is not booked here, so
+two are priced per devotee (up to 20). Donations are not taken, and there are no
+add-ons. Free darshan is walk-up and is not booked here, so
 **every booking is paid for** — there is no instant-confirmation path.
 
 `shared/tickets.json` is the catalogue, and it is a byte-identical copy of the admin
@@ -41,8 +41,8 @@ The booking form opens as a popup over the festival page at `/#book`, and a rece
 `/#book/event` and `/#book/darshan/brahma` links still land here. The popup is a plain
 overlay, not a native `<dialog>`, so Razorpay's checkout still paints above it.
 
-Three steps: choose a booking and how many devotees, give name/email/phone, then the
-donation ask on the way to payment.
+Two steps: choose how many devotees and give name/email/phone, then review the
+booking and pay. There is no donation step.
 
 Each attempt carries a `requestKey` (a UUID). A retry of the same details reuses the
 key, and a unique index in the service is what stops a double booking; the same key with

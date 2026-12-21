@@ -35,8 +35,8 @@ export type Ticket = {
  * The three bookings the temple sells, and nothing else. One catalogue, shared
  * with the booking API so prices can never drift apart.
  *
- * A booking is one of these — priced per person or per family ticket — plus an
- * optional donation. Free darshan is walk-up and is not booked here.
+ * A booking is one of these, priced per person or per family ticket. There is
+ * no donation. Free darshan is walk-up and is not booked here.
  */
 export const bookings = catalogue as unknown as Ticket[]
 export const byId = (id: string) => bookings.find(ticket => ticket.id === id)
@@ -51,9 +51,6 @@ export const priceFor = (ticket: Ticket, people: number) =>
   isFamilyTicket(ticket) ? ticket.price : ticket.price * people
 export const slotFor = (ticket: Ticket, id?: string) =>
   ticket.slots?.find(slot => slot.id === id) ?? ticket.slots?.[0]
-
-/** Donation amounts offered as chips, in rupees. Any of them is optional. */
-export const DONATIONS = [101, 501, 1001]
 
 /** The booking most devotees take — flagged in the booking popup. */
 export const RECOMMENDED = 'brahma'

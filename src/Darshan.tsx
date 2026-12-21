@@ -171,7 +171,7 @@ export function Darshan() {
                       <b>{currency.format(ticket.price)}</b> / <span>{unitLabel}</span>
                     </span>
                     {family && ticket.maxPeople && (
-                      <span className="offer-cap"><UsersRound size={13} aria-hidden="true" />{t("Max")} {ticket.maxPeople}</span>
+                      <span className="offer-cap"><UsersRound size={13} aria-hidden="true" />{t("Max {count}").replace('{count}', String(ticket.maxPeople))}</span>
                     )}
                   </div>
                 </label>
@@ -183,7 +183,7 @@ export function Darshan() {
             <div className="summary-devotees">
               <span className="summary-label" id="devotee-count-label">
                 {t("Devotees")}
-                {isFamilyTicket(activeTicket) && <em className="summary-hint"> · {t("max")} {maxPeople} {t("per ticket")}</em>}
+                {isFamilyTicket(activeTicket) && <em className="summary-hint"> · {t("max {count} per ticket").replace('{count}', String(maxPeople))}</em>}
               </span>
               <div className="devotee-stepper" role="group" aria-labelledby="devotee-count-label">
                 <button
@@ -245,7 +245,7 @@ export function Darshan() {
               <span className="support-icon" aria-hidden="true"><Clock3 size={18} /></span>
               <div>
                 <span className="support-label">{t("Timing")}</span>
-                <strong className="support-value">{t("7 AM to 8 PM")}</strong>
+                <strong className="support-value">{t("4 AM – 9 PM")}</strong>
               </div>
             </div>
           </div>
