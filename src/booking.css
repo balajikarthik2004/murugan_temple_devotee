@@ -410,6 +410,12 @@
 
 /* A confirmed booking shows a full-width ticket instead of the two-up summary. */
 .receipt:has(.ticket-card) { grid-template-columns: minmax(0, 1fr); }
+.ticket-artwork:not([hidden]) { display: block; width: 100%; height: auto; }
+.ticket-transcript > summary { padding: .7rem 1rem; color: #72152a; cursor: pointer; font-weight: 600; }
+@media print {
+  .ticket-artwork:not([hidden]) { width: auto; max-width: 100%; max-height: 250mm; margin: auto; }
+  .ticket-artwork:not([hidden]) + .ticket-transcript, .ticket-transcript > summary { display: none; }
+}
 
 .ticket-card {
   grid-column: 1 / -1;
