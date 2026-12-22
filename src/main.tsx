@@ -14,4 +14,11 @@ if (oldPath === '/book/event' || oldPath === '/book/darshan') {
   history.replaceState(null, '', '/#' + oldPath.slice(1))
 }
 
+// Keeps the page and any ticket already opened usable without signal at the
+// temple (see public/sw.js). Production only: in development it would cache
+// Vite's modules and serve stale code.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* optional */ }) })
+}
+
 createRoot(document.getElementById('root')!).render(<StrictMode><LanguageProvider><App /></LanguageProvider></StrictMode>)

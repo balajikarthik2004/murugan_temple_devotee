@@ -1,11 +1,12 @@
 import { useLanguage } from './Language'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-  ArrowRight, BadgePercent, Check, ChevronDown, Clock3, Flame, Flower2, HandHeart, Headphones, Info, Landmark, Minus, Moon, Plus, Sparkles, Sunrise, UsersRound,
+  ArrowRight, BadgePercent, Check, ChevronDown, ChevronRight, Clock3, Flame, Flower2, HandHeart, Headphones, Info, Landmark, Minus, Moon, Plus, Sparkles, Sunrise, Ticket as TicketIcon, UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import { useAvailability, type Availability } from './availability'
-import { bookings, isFamilyTicket, maxPeopleFor, priceFor, slotsIn, type Slot, type Ticket } from './festival'
+import { bookings, isFamilyTicket, maxPeopleFor, priceFor, slotsIn, slotText, type Slot, type Ticket } from './festival'
+import { useSavedTickets } from './MyTickets'
 import './darshan.css'
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
@@ -13,14 +14,40 @@ const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: '
 const ICON: Record<string, LucideIcon> = { brahma: Sunrise, homam: Flame, special: Sparkles, free: HandHeart }
 const BADGE: Record<string, string> = { brahma: 'Family ticket', homam: 'Includes Special Darshan' }
 
+/**
+ * A clock time in Tamil, the way the site's Tamil copy writes it: 12-hour,
+ * with the part of the day in front (அதிகாலை 4:00, மதியம் 1:30, இரவு 9:00).
+ * Never 24-hour "railway" time — most devotees do not read it that way.
+ */
+function tamilPart(minutes: number) {
+  if (minutes < 5 * 60 + 30) return 'அதிகாலை'
+  if (minutes < 12 * 60) return 'காலை'
+  if (minutes === 12 * 60) return 'நண்பகல்'
+  if (minutes < 15 * 60) return 'மதியம்'
+  if (minutes < 19 * 60) return 'மாலை'
+  return 'இரவு'
+}
+
+/** "4:00 AM – 1:30 PM" → "அதிகாலை 4:00 – மதியம் 1:30"; null if it is not a time range. */
+function tamilRange(range: string): string | null {
+  const match = range.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?\s*–\s*(\d{1,2}):(\d{2})\s*(AM|PM)$/)
+  if (!match) return null
+  const [, sh, sm, sp, eh, em, ep] = match
+  const minutes = (hour: string, minute: string, period: string) => (Number(hour) % 12 + (period === 'PM' ? 12 : 0)) * 60 + Number(minute)
+  const start = minutes(sh, sm, sp ?? ep)
+  const end = minutes(eh, em, ep)
+  const from = tamilPart(start)
+  const to = tamilPart(end)
+  return `${from} ${Number(sh)}:${sm} – ${to === from ? '' : to + ' '}${Number(eh)}:${em}`
+}
+
 function cardTime(time: string, language: string, t: (s: string) => string) {
   if (language !== 'ta') return t(time)
+  // The site's own Tamil wording first; the same style worked out for any time it lacks.
+  if (t(time) !== time) return t(time)
   return time.split('·').map(range => {
-    const match = range.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?\s*–\s*(\d{1,2}):(\d{2})\s*(AM|PM)$/)
-    if (!match) return t(range.trim())
-    const [, start, startMinutes, startPeriod, end, endMinutes, endPeriod] = match
-    const hour = (value: string, period: string) => String(Number(value) % 12 + (period === 'PM' ? 12 : 0)).padStart(2, '0')
-    return `${hour(start, startPeriod ?? endPeriod)}:${startMinutes}–${hour(end, endPeriod)}:${endMinutes}`
+    const part = range.trim()
+    return t(part) !== part ? t(part) : tamilRange(part) ?? t(part)
   }).join(' · ')
 }
 
@@ -50,6 +77,28 @@ function renderTimeSlots(time: string, t: (s: string) => string, language: strin
       <span className="offer-slot-time">{cardTime(time, language, t)}</span>
     </span>
   )
+}
+
+/** A session's hours: each range stays whole, so a line breaks only at the "·". */
+function Ranges({ text }: { text: string }) {
+  const parts = text.split(' · ')
+  return <>{parts.map((part, i) => <span key={i}>{i > 0 && ' · '}<span className="slot-time-side">{part}</span></span>)}</>
+}
+
+/**
+ * A slot button's time. A Tamil time leads with the part of the day
+ * ("அதிகாலை 4:00 – 5:30"); it goes on its own small line above the numbers,
+ * so every button breaks in the same place instead of mid-range.
+ */
+function SlotTime({ text }: { text: string }) {
+  const split = text.match(/^(\D+?)\s+(\d.*)$/)
+  const range = (value: string) => {
+    const [from, to] = value.split(' – ')
+    if (to === undefined) return value
+    return <><span className="slot-time-side">{from} –</span> <span className="slot-time-side">{to}</span></>
+  }
+  if (!split) return <span className="free-slot-time">{range(text)}</span>
+  return <span className="free-slot-time"><small className="free-slot-part">{split[1]}</small>{range(split[2])}</span>
 }
 
 /** Icon for a main slot or time slot, from its name. */
@@ -109,7 +158,7 @@ function SlotPanel({ ticket, session, chosen, left, onPick, t }: {
                   className={'free-slot' + (on ? ' is-on' : '') + (low ? ' is-low' : '') + (full ? ' is-full' : '') + (capacity ? '' : ' is-plain')}
                   onClick={() => onPick(slot)}
                 >
-                  <span className="free-slot-time">{cardTime(slot.time, language, t)}</span>
+                  <SlotTime text={cardTime(slot.time, language, t)} />
                   {capacity > 0 && <>
                     <span className="free-slot-left">{full ? t("Full") : placesText(remaining ?? capacity)}</span>
                     <span className="free-slot-bar" aria-hidden="true"><i style={{ width: `${taken * 100}%` }} /></span>
@@ -124,7 +173,20 @@ function SlotPanel({ ticket, session, chosen, left, onPick, t }: {
   )
 }
 
-/** On a phone the time slots open below every card: bring them into view. */
+/** Phones get the one-column layout: collapsed cards, slots inside the card, a sticky bar. */
+const PHONE = '(max-width: 680px)'
+function usePhone() {
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE).matches)
+  useEffect(() => {
+    const query = window.matchMedia(PHONE)
+    const update = () => setPhone(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return phone
+}
+
+/** Bring the time slots into view once a main slot is opened. */
 function revealPanel() {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   setTimeout(() => document.getElementById('slot-panel')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }), 60)
@@ -132,6 +194,8 @@ function revealPanel() {
 
 export function Darshan() {
   const { t, language } = useLanguage()
+  const phone = usePhone()
+  const saved = useSavedTickets()
   const [selected, setSelected] = useState(bookings[0]?.id ?? '')
   const [slots, setSlots] = useState<Record<string, string>>({})
   const [devotees, setDevotees] = useState(1)
@@ -142,18 +206,28 @@ export function Darshan() {
   const left = useAvailability(freeTicket?.id)
   const isOpen = (ticket: Ticket, slot: Slot) => !ticket.capacity || left?.[slot.id] !== 0
   /**
-   * The time slot chosen on a card. A card with main slots needs one chosen first,
-   * unless its first main slot is a single time (Brahma Muhurtham); inside it, the
-   * devotee's pick, else the first time slot not yet full.
+   * The main slot whose time slots show on a card. Choosing the card is enough
+   * to see them: until the devotee taps another main slot, the first one with
+   * several time slots still open is shown (Morning; Homam; Regular Special Darshan).
+   */
+  const sessionFor = (ticket: Ticket): string | undefined => {
+    if (opened[ticket.id]) return opened[ticket.id]
+    return ticket.sessions?.find(session => slotsIn(ticket, session.label).filter(slot => isOpen(ticket, slot)).length > 1)?.label
+      ?? ticket.sessions?.[0]?.label
+  }
+  /**
+   * The time slot chosen on a card: only ever one the devotee tapped. Nothing is
+   * picked for them — the time is the one thing they must not get by accident.
+   * A main slot that is a single time (Brahma Muhurtham) is chosen by tapping it.
    */
   const chosenSlotFor = (ticket: Ticket): Slot | undefined => {
     const picked = ticket.slots?.find(slot => slot.id === slots[ticket.id])
-    if (!ticket.sessions) return picked ?? ticket.slots?.[0]
-    const first = ticket.sessions[0]?.label
-    const session = opened[ticket.id] ?? (first && slotsIn(ticket, first).length === 1 ? first : undefined)
+    if (!ticket.sessions) return picked
+    const session = sessionFor(ticket)
     if (!session) return undefined
-    const available = slotsIn(ticket, session).filter(slot => isOpen(ticket, slot))
-    return available.find(slot => slot.id === picked?.id) ?? available[0]
+    const inside = slotsIn(ticket, session).filter(slot => isOpen(ticket, slot))
+    if (inside.length === 1 && opened[ticket.id] === session) return inside[0]
+    return inside.find(slot => slot.id === picked?.id)
   }
 
   const activeTicket = bookings.find(b => b.id === selected) ?? bookings[0]
@@ -165,12 +239,17 @@ export function Darshan() {
   const totalAmount = priceFor(activeTicket, people)
   /** A booking with time slots needs one picked before it can be booked. */
   const needsSession = !!activeTicket.slots && !activeSlot
-  const openSession = opened[activeTicket.id]
+  const openSession = sessionFor(activeTicket)
   const showPanel = !!openSession && slotsIn(activeTicket, openSession).length > 1
-  const waitingText = activeTicket.sessions?.[0]?.label === 'Morning' ? t("Choose morning or evening") : t("Choose a time slot")
+  const waitingText = t("Choose a time slot")
   const bookingHref = `#book/${selected}/${people}` + (activeSlot ? `/${activeSlot.id}` : '')
 
   function choose(ticket: Ticket) {
+    // On a phone the other cards fold away, which moves this one: keep it under the thumb.
+    if (phone && ticket.id !== selected) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      setTimeout(() => document.getElementById('offer-' + ticket.id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }), 40)
+    }
     setSelected(ticket.id)
     setDevotees(d => Math.min(d, maxPeopleFor(ticket)))
   }
@@ -203,13 +282,13 @@ export function Darshan() {
             </ul>
           )}
         </div>
-        {ticket.slots ? (
+        {ticket.slots && phone && selected === ticket.id && ticket.sessions?.length === 1 ? null : ticket.slots ? (
           <div className="offer-slot-choice" role="group" aria-label={t("Choose a time slot")}>
             {(ticket.sessions ?? ticket.slots).map(row => {
               const inside = ticket.sessions ? slotsIn(ticket, row.label) : [row as Slot]
               const expands = inside.length > 1
               const here = selected === ticket.id && !!chosenSlot && inside.some(slot => slot.id === chosenSlot.id)
-              const expanded = expands && selected === ticket.id && opened[ticket.id] === row.label
+              const expanded = expands && selected === ticket.id && sessionFor(ticket) === row.label
               const open = inside.some(slot => isOpen(ticket, slot))
               const Icon = slotIcon(row.label)
               const shown = here && expands ? chosenSlot.time : row.time
@@ -218,10 +297,10 @@ export function Darshan() {
                   type="button"
                   key={row.label + row.time}
                   disabled={!open}
-                  aria-pressed={here}
+                  aria-pressed={here || expanded}
                   aria-expanded={expands ? expanded : undefined}
                   aria-controls={expanded ? 'slot-panel' : undefined}
-                  className={'slot-option' + (here ? ' is-on' : '') + (expanded ? ' is-open' : '')}
+                  className={'slot-option' + (here || expanded ? ' is-on' : '') + (expanded ? ' is-open' : '')}
                   onClick={() => {
                     choose(ticket)
                     if (ticket.sessions) setOpened(current => ({ ...current, [ticket.id]: row.label }))
@@ -232,7 +311,7 @@ export function Darshan() {
                   <Icon size={14} aria-hidden="true" />
                   <span className="slot-option-text">
                     <b>{t(row.label)}</b>
-                    <small>{open ? cardTime(shown, language, t) : t("Full")}</small>
+                    <small>{open ? <Ranges text={cardTime(shown, language, t)} /> : t("Full")}</small>
                   </span>
                   {expands && <ChevronDown className="slot-option-more" size={15} aria-hidden="true" />}
                 </button>
@@ -253,15 +332,20 @@ export function Darshan() {
       <div className="darshan-wrap">
         <header className="darshan-header">
           <div className="darshan-title-group">
-            <p className="darshan-eyebrow">{t("STEP 1 OF 2 · CHOOSE YOUR DARSHAN")}</p>
+            <p className="darshan-eyebrow">{t("CHOOSE YOUR DARSHAN")}</p>
             <h2 id="darshan-title">{t("Book Your Darshan")}</h2>
           </div>
+          {saved.length > 0 && <a className="my-tickets-pill" href="#tickets">
+            <TicketIcon size={16} aria-hidden="true" />
+            {t(saved.length === 1 ? "You have 1 ticket" : "You have {count} tickets").replace('{count}', String(saved.length))}
+            <ChevronRight size={16} aria-hidden="true" />
+          </a>}
           <div className="darshan-timings-pill" aria-label={t("Festival timings")}>
             <div className="timing-item">
               <Sunrise size={26} strokeWidth={1.6} aria-hidden="true" />
               <div>
                 <span>{t("Nadai thirappu")}</span>
-                <strong>{t("04:00 AM")}</strong>
+                <strong>{t("4:00 AM")}</strong>
               </div>
             </div>
             <span className="timing-slash" aria-hidden="true" />
@@ -287,7 +371,7 @@ export function Darshan() {
               const priceText = free ? t('Free') : currency.format(ticket.price)
               return (
                 <div
-                  key={ticket.id}
+                  key={ticket.id} id={'offer-' + ticket.id}
                   className={'darshan-offer' + (isSelected ? ' is-selected' : '') + (ticket.capacity ? ' is-free' : '')}
                 >
                   <label className="offer-select">
@@ -327,15 +411,21 @@ export function Darshan() {
                       {ticket.capacity && ticket.maxPeople && (
                         <span className="offer-cap"><UsersRound size={13} aria-hidden="true" />{t("Max {count} per booking").replace('{count}', String(ticket.maxPeople))}</span>
                       )}
+                      {!isSelected && <span className="offer-more" aria-hidden="true">{t("See timings")}<ChevronDown size={15} /></span>}
                     </div>
                   </label>
                   {renderDetails(ticket)}
+                  {/* On a phone the time slots open inside the card that was tapped. */}
+                  {phone && isSelected && showPanel && (
+                    <SlotPanel ticket={activeTicket} session={openSession} chosen={activeSlot} left={left} t={t}
+                      onPick={slot => setSlots(current => ({ ...current, [activeTicket.id]: slot.id }))} />
+                  )}
                 </div>
               )
             })}
           </fieldset>
 
-          {showPanel && (
+          {!phone && showPanel && (
             <SlotPanel ticket={activeTicket} session={openSession} chosen={activeSlot} left={left} t={t}
               onPick={slot => setSlots(current => ({ ...current, [activeTicket.id]: slot.id }))} />
           )}
@@ -374,15 +464,16 @@ export function Darshan() {
               </strong>
               <span className="summary-meta">
                 {needsSession ? waitingText
-                  : <>{activeSlot ? `${t(activeSlot.label)} · ${t(activeSlot.time)}` : t(activeTicket.time ?? '')} · {t("22 Jan")}</>}
+                  : <>{activeSlot ? slotText(activeSlot, t) : t(activeTicket.time ?? '')} · {t("22 Jan")}</>}
               </span>
             </div>
 
             <a className={needsSession ? 'summary-cta is-waiting' : 'summary-cta'} href={needsSession ? undefined : bookingHref}
-              aria-disabled={needsSession || undefined}>
+              aria-disabled={needsSession || undefined}
+              onClick={needsSession ? () => (document.getElementById('slot-panel') ?? document.getElementById('offer-' + activeTicket.id))?.scrollIntoView({ block: 'center' }) : undefined}>
               <span className="summary-cta-price">{totalAmount === 0 ? t('Free') : currency.format(totalAmount)}</span>
               <span className="summary-cta-sep" aria-hidden="true" />
-              <span>{t("Continue to booking")}</span>
+              <span>{t(phone ? "Continue" : "Continue to booking")}</span>
               <ArrowRight size={17} aria-hidden="true" />
             </a>
           </div>

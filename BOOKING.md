@@ -12,19 +12,21 @@ locally is the code path that ships.
 
 ## What is sold
 
-Three bookings, and nothing else:
+Three paid bookings and Free Darshan, nothing else:
 
 | Booking | Tamil | Price | When |
 | --- | --- | --- | --- |
 | Special Darshan – Vishwaroopa Darshan (`brahma`) | சிறப்பு தரிசனம் | ₹1,000 per family ticket (up to 4) | Brahma Muhurtham 4:00 – 6:00 AM, or Regular Special Darshan |
 | Homam & Special Darshan (`homam`) | ஹோமம் + சிறப்பு தரிசனம் | ₹2,000 per devotee (Sankalpam) | 9:00 AM – 12:00 PM |
 | Quick Darshan (`special`) | விரைவு தரிசனம் | ₹100 per devotee (darshan only) | 6:00 – 11:30 AM · 3:30 – 9:00 PM |
+| Free Darshan (`free`) | இலவச தரிசனம் | Free, up to 10 per booking, 200 per time slot | 4:00 AM – 1:30 PM · 3:30 – 9:00 PM |
 
 Brahma Muhurtham is a family ticket: Family Archana and one Prasadam bag, one price for
 up to 4 people, booked for the 4–6 AM Vishwaroopa slot (`dawn`) or `anytime`. The other
 two are priced per devotee (up to 20). Donations are not taken, and there are no
-add-ons. Free darshan is walk-up and is not booked here, so
-**every booking is paid for** — there is no instant-confirmation path.
+add-ons. Free Darshan is booked online by time slot at ₹0: each slot holds 200
+devotees, and the places left come from `GET /api/bookings/availability/free`. A ₹0
+booking is confirmed straight away, with no payment step.
 
 `shared/tickets.json` is the catalogue, and it is a byte-identical copy of the admin
 service's `src/catalogue/tickets.json`. Both price from the same file so a booking
@@ -41,8 +43,28 @@ The booking form opens as a popup over the festival page at `/#book`, and a rece
 `/#book/event` and `/#book/darshan/brahma` links still land here. The popup is a plain
 overlay, not a native `<dialog>`, so Razorpay's checkout still paints above it.
 
-Two steps: choose how many devotees and give name/email/phone, then review the
-booking and pay. There is no donation step.
+The site is built for phones first, since most devotees book on one:
+
+1. **Choose, on the page.** Tap a darshan card; only that card opens. Its time slots
+   open inside the card. A bar pinned to the bottom of the screen holds the devotee
+   count and **Continue**.
+2. **Details and pay, in one sheet.** The chosen darshan and slot show at the top with
+   a **Change** link back to the page, so nothing is picked twice. Below: the devotee
+   count, mobile number (first, because the WhatsApp ticket goes there), name, and an
+   optional email behind a link. One **Pay ₹X** button (or **Confirm booking** at ₹0)
+   opens Razorpay. There is no separate review step and no donation step.
+3. **Ticket.** A large QR to show at the entrance, **Download ticket**, **Share on
+   WhatsApp**, and **Add to home screen** where the browser offers it.
+
+The last booker's name and mobile are kept on the device (`amt.booker`) to prefill the
+next booking. **My tickets** (`/#tickets`, linked from the menu and above the darshan
+cards) lists the bookings made or opened on this device (`amt.tickets`, no contact
+details).
+
+In production a service worker (`public/sw.js`) keeps the page and any receipt already
+opened, so a ticket still opens at the temple without signal. It caches only the page,
+the hashed assets and `GET /api/bookings/<uuid>`; creating a booking, payment and
+availability always go to the network.
 
 Each attempt carries a `requestKey` (a UUID). A retry of the same details reuses the
 key, and a unique index in the service is what stops a double booking; the same key with

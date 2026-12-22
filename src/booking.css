@@ -1,5 +1,5 @@
 /* ===========================================================================
-   The booking popup — one card carrying a two-step form, the review
+   The booking popup — one card carrying the booking sheet (details and pay)
    and the receipt. Only one panel shows at a time, which is what keeps the
    whole flow inside the viewport instead of turning it into a long scroll.
    Kept below Razorpay's own overlay on purpose (see Modal.tsx).
@@ -37,7 +37,7 @@
 .head-row { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .head-note {
   display: inline-flex; align-items: center; gap: .4em;
-  font-family: var(--font-accent); font-size: .66rem; letter-spacing: .15em;
+  font-family: var(--font-accent); font-size: .75rem; letter-spacing: .15em;
   text-transform: uppercase; color: var(--color-gold-light);
 }
 .booking-head h2 { color: #fff6ea; font-size: clamp(1.15rem, 1.8vw, 1.4rem); margin-top: .1rem; line-height: 1.15; }
@@ -48,32 +48,6 @@
 }
 .close-booking:hover:not(:disabled) { background: #ffffff26; border-color: #ffffff8c; }
 .close-booking:disabled { opacity: .4; cursor: not-allowed; }
-
-/* --- the step rail ------------------------------------------------------- */
-
-.book-rail { position: relative; display: flex; align-items: center; margin-top: .6rem; list-style: none; }
-.book-rail li {
-  display: flex; align-items: center; gap: .45rem; flex: 1; min-width: 0;
-  font: 600 .75rem var(--font-sans); color: #ffffff8c; white-space: nowrap;
-  transition: color .2s;
-}
-.book-rail li:first-child { flex: none; }
-.book-rail li + li::before {
-  content: ''; flex: 1; min-width: .6rem; height: 1px; margin-right: .2rem; background: #ffffff33;
-}
-.rail-n {
-  display: grid; place-items: center; flex: none; width: 1.25rem; height: 1.25rem;
-  border-radius: 50%; border: 1px solid #ffffff4d; background: #ffffff14;
-  font: 700 .68rem var(--font-sans); font-variant-numeric: lining-nums tabular-nums;
-  transition: background .2s, border-color .2s, color .2s, box-shadow .2s;
-}
-.book-rail .done { color: var(--color-gold-light); }
-.book-rail .done .rail-n { background: #ffffff2b; border-color: var(--color-gold-light); color: var(--color-gold-light); }
-.book-rail .now { color: #fff6ea; }
-.book-rail .now .rail-n {
-  background: var(--color-gold); border-color: var(--color-gold); color: #3a1c04;
-  box-shadow: 0 0 0 4px #e9b64a2b;
-}
 
 /* --- body ---------------------------------------------------------------- */
 
@@ -106,51 +80,6 @@
 .panel-title:focus { outline: none; }
 .panel-title small { font: 400 .8rem var(--font-sans); color: var(--color-ink-soft); }
 
-/* --- ticket choices ------------------------------------------------------ */
-
-.ticket-options { display: grid; gap: .45rem; border: 0; }
-.event-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
-.ticket-options label {
-  position: relative; display: flex; flex-direction: column;
-  padding: .6rem .75rem; border-radius: 12px; cursor: pointer;
-  background: #fff; box-shadow: 0 0 0 1px #e3d4bd;
-  transition: box-shadow .18s, transform .18s, background .18s;
-}
-.ticket-options label:hover { box-shadow: 0 0 0 1px #cfa969; transform: translateY(-1px); }
-.ticket-options input:is([type=radio], [type=checkbox]) { position: absolute; opacity: 0; width: 0; height: 0; }
-.ticket-options label:has(:focus-visible) { outline: 3px solid var(--color-copper); outline-offset: 3px; }
-.ticket-options label.chosen {
-  background: linear-gradient(145deg, #fffaf0, #fbefd9);
-  box-shadow: 0 0 0 2px var(--color-gold), 0 6px 16px #8a5e101f;
-}
-.tick {
-  position: absolute; top: .6rem; right: .6rem; display: grid; place-items: center;
-  width: 18px; height: 18px; border-radius: 50%; background: var(--color-gold); color: #fff;
-  opacity: 0; transform: scale(.6); transition: opacity .18s, transform .18s;
-}
-.ticket-options label.chosen .tick { opacity: 1; transform: none; }
-.ticket-head { display: flex; align-items: baseline; gap: .5rem; padding-right: 1.4rem; }
-.ticket-head b { font: 700 .98rem var(--font-display); color: var(--color-wine); letter-spacing: -.01em; }
-.popular {
-  flex: none; font-size: .6rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  color: #7a4a06; background: #f7e3b4; border-radius: 999px; padding: .2em .55em;
-}
-.ticket-tamil { display: block; font-size: .8rem; color: var(--color-copper); margin-top: .05rem; }
-.ticket-when {
-  display: inline-flex; align-items: center; gap: .3rem; margin-top: .25rem;
-  font: 600 .74rem var(--font-sans); color: var(--color-ink-soft);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.ticket-when svg { flex: none; color: var(--color-gold); }
-.ticket-options strong {
-  font: 700 1.2rem var(--font-sans); color: var(--color-wine); margin: .2rem 0 .3rem;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.per-person { font: 400 .74rem var(--font-sans); color: var(--color-ink-soft); }
-.ticket-options small { display: block; font-size: .78rem; line-height: 1.45; color: var(--color-ink-soft); }
-.benefits { list-style: disc; padding-left: .95rem; color: var(--color-ink-soft); font-size: .76rem; line-height: 1.35; }
-.benefits li + li { margin-top: .15rem; }
-
 /* How many devotees — sits with the ticket, since every price below is per head. */
 .count-row {
   display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem;
@@ -160,55 +89,6 @@
 .count-label { display: inline-flex; align-items: center; gap: .45rem; font: 700 .9rem var(--font-sans); }
 .count-label svg { color: var(--color-gold); }
 .count-row small { margin-left: auto; font-size: .76rem; color: var(--color-ink-soft); }
-
-/* Time slot choice for bookings that offer more than one (Brahma Muhurtham). */
-.slot-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .55rem; }
-.slot-row button {
-  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .45rem;
-  padding: .55rem .75rem; border-radius: 12px; border: 0; text-align: left; cursor: pointer;
-  background: #fffaf0; box-shadow: 0 0 0 1px #e8d8bf; color: var(--color-ink, #2b1b17);
-  transition: box-shadow .15s, background .15s;
-}
-.slot-row button svg { grid-row: span 2; color: var(--color-gold); }
-.slot-row button b { font: 700 .85rem var(--font-sans); }
-.slot-row button small { font-size: .74rem; color: var(--color-ink-soft); }
-.slot-row button:hover { box-shadow: 0 0 0 1px #c09a5c; }
-.slot-row button.chosen { background: #fff3d6; box-shadow: 0 0 0 2px #b58324; }
-
-/* On a phone the three booking cards stack, and stacked cards are tall. Below
-   this width they take a compact row shape — marker, name, price — which is
-   what keeps step one inside a small screen without hiding anything. */
-@media (max-width: 560px) {
-  .event-options { grid-template-columns: 1fr; }
-  .event-options label {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: .05rem .7rem; align-items: center; padding: .58rem .8rem;
-  }
-  .event-options .tick {
-    position: static; grid-column: 1; grid-row: 1 / span 4; align-self: center;
-    width: 20px; height: 20px; border-radius: 50%; opacity: 1; transform: none;
-    background: #fff; color: transparent; box-shadow: 0 0 0 1.5px #cbb59e inset;
-  }
-  .event-options label.chosen .tick { background: var(--color-gold); color: #fff; box-shadow: none; }
-  .event-options .ticket-head { grid-column: 2; grid-row: 1; padding-right: 0; }
-  .event-options .ticket-head b { font-size: .92rem; }
-  .event-options .ticket-tamil { grid-column: 2; grid-row: 2; font-size: .74rem; }
-  .event-options .ticket-when { grid-column: 2; grid-row: 3; margin-top: .1rem; font-size: .72rem; }
-  .event-options strong {
-    grid-column: 3; grid-row: 1 / span 3; margin: 0;
-    font-size: 1.05rem; text-align: right; white-space: nowrap;
-  }
-  .event-options strong .per-person { display: block; font-size: .66rem; margin-top: -.15rem; }
-  .event-options .benefits { grid-column: 2 / -1; grid-row: 4; margin-top: .28rem; font-size: .74rem; line-height: 1.35; }
-  .count-row { margin-top: .55rem; padding: .45rem .7rem; }
-  .count-label { font-size: .84rem; }
-}
-
-@media (max-width: 320px) {
-  .event-options strong { grid-column: 2; grid-row: 4; text-align: left; margin-top: .25rem; }
-  .event-options strong .per-person { display: inline; }
-  .event-options .benefits { grid-row: 5; }
-}
 
 /* --- fields -------------------------------------------------------------- */
 
@@ -225,12 +105,6 @@
   transition: box-shadow .18s;
 }
 .booking-main input:not([type=radio]):focus { outline: none; box-shadow: 0 0 0 2px var(--color-copper); }
-.slot-select { margin-bottom: .75rem; }
-.slot-select select {
-  font: 600 max(.95rem, 16px) var(--font-sans); color: inherit; min-height: 42px; width: 100%;
-  border: 0; box-shadow: 0 0 0 1px #cbb59e; background: #fff; border-radius: 10px; padding: .5rem .75rem;
-}
-.slot-select select:focus { outline: none; box-shadow: 0 0 0 2px var(--color-copper); }
 .booking-main input::placeholder { color: #a8958a; }
 .booking-main input[aria-invalid="true"]:not([type=radio]) { border-color: #c4453a; box-shadow: 0 0 0 1px #c4453a; }
 .field-note { display: flex; align-items: center; gap: .4rem; margin-top: .7rem; font-size: .78rem; color: var(--color-ink-soft); }
@@ -248,23 +122,6 @@
   font-variant-numeric: lining-nums tabular-nums; font-weight: 700;
 }
 
-/* --- review -------------------------------------------------------------- */
-
-.booking-body.booking-review { grid-template-columns: minmax(0, 1fr); }
-.booking-review .booking-summary { order: 0; border: 1px solid #ead8bc; border-radius: 12px; padding: .85rem 1rem; }
-.booking-review .booking-summary dl { display: block; }
-.review-holder { color: var(--color-ink-soft); font-size: .87rem; overflow-wrap: anywhere; }
-.payment-note {
-  display: flex; align-items: flex-start; gap: .5rem; padding: .7rem .85rem;
-  /* Sits at the foot of the review panel, level with the aside's own
-     reassurance line. */
-  margin-top: auto;
-  border-radius: 11px; background: #f4f8f3; box-shadow: 0 0 0 1px #d8e4d6;
-  font-size: .82rem; line-height: 1.45; color: #3f5a42;
-}
-.payment-note svg { flex: none; margin-top: .1rem; }
-/* On the review step the note sits under the summary: keep a clear gap after the total. */
-.booking-summary + .payment-note { margin-top: 1rem; }
 .booking-error {
   margin-top: .85rem; padding: .65rem .9rem; border-radius: 10px;
   background: #fdf0ed; box-shadow: 0 0 0 1px #f0c7bd; color: #9a2b22; font-size: .85rem; line-height: 1.5;
@@ -280,7 +137,7 @@
 }
 .summary-kicker {
   display: flex; align-items: center; gap: .4em; font-family: var(--font-accent);
-  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--color-copper);
+  font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--color-copper);
 }
 .booking-summary h3 { font-size: 1.15rem; margin-top: .3rem; line-height: 1.2; }
 .summary-facts { display: grid; gap: .3rem; margin-top: .65rem; padding-top: .65rem; border-top: 1px solid #e4cfb0; }
@@ -383,27 +240,14 @@
   .booking-main { min-height: 0; }
 }
 @media (max-width: 640px) {
-  .review-form .booking-content { display: block; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .review-form .booking-body { overflow: visible; }
-  .review-form .summary-facts { display: grid; gap: .35rem; }
-  .review-form .booking-foot { display: grid; gap: .45rem; }
-  .review-form .foot-total { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
-  .review-form .foot-total span { letter-spacing: normal; line-height: 1.5; }
-  .review-form .foot-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); }
-  .review-form .foot-actions button { width: 100%; padding-inline: .6rem; }
-  .review-form .foot-actions .button { flex-wrap: wrap; }
   .head-vel { display: none; }
   .close-booking { width: 44px; height: 44px; }
-  .booking-main input:not([type=radio]), .booking-main select { font-size: 1rem; }
   .booking-foot .button, .booking-foot .ghost-button { min-height: 44px; white-space: normal; }
   .modal-backdrop { padding: 0; place-items: stretch; }
   .modal-card { width: 100%; max-height: 100%; height: 100%; border-radius: 0; }
-  /* Only the step being worked on keeps its label, so the rail never wraps. */
-  .book-rail li:not(.now) .rail-name { display: none; }
   .booking-fields { grid-template-columns: 1fr; }
   .booking-head { padding-top: .8rem; padding-bottom: .75rem; }
   .booking-head h2 { font-size: 1.22rem; }
-  .book-rail { margin-top: .7rem; }
   .booking-summary { padding-top: .5rem; padding-bottom: .5rem; }
   .booking-foot { padding-bottom: max(.7rem, env(safe-area-inset-bottom)); }
   .foot-actions .button { flex: 1; justify-content: center; }
@@ -576,3 +420,184 @@
   .receipt:has(.ticket-card) > :not(.ticket-card) { display: none !important; }
 
 }
+
+/* ===========================================================================
+   Mobile-first booking sheet
+   Most devotees book on a phone, many of them older, outdoors, in Tamil. So:
+   48px+ targets, nothing under 13px, one primary action pinned to the thumb.
+   =========================================================================== */
+
+/* What was chosen on the page, with a way back to change it. */
+.choice-chip {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .7rem;
+  padding: .7rem .8rem; border-radius: 14px;
+  background: linear-gradient(110deg, #fff6e3, #fdf0d8); box-shadow: 0 0 0 1px #e8d1a5;
+}
+.choice-icon {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+  background: #fff; color: var(--color-wine); box-shadow: 0 0 0 1px #ecd7b0;
+}
+.choice-text { display: grid; gap: .15rem; min-width: 0; }
+.choice-text b { font: 700 1.05rem/1.25 var(--font-display); color: var(--color-wine); }
+.choice-text small {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .3rem;
+  font-size: .9rem; color: var(--color-ink-soft); font-variant-numeric: lining-nums tabular-nums;
+}
+.choice-text small svg { color: var(--color-gold); }
+.choice-when { display: inline; margin-right: .8rem; }
+.choice-when svg { display: inline; vertical-align: -.1em; margin-right: .3rem; }
+.choice-change {
+  display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: 0 .85rem;
+  border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #d9c09a;
+  font: 700 .9rem var(--font-sans); color: var(--color-wine); text-decoration: none;
+}
+.choice-change:hover { background: #fffaf1; }
+.choice-change[aria-disabled] { opacity: .5; pointer-events: none; }
+
+/* Devotee count: large steppers, the number read-only (no keyboard pops up). */
+.count-row { flex-wrap: nowrap; margin-top: .7rem; padding: .55rem .6rem .55rem .85rem; justify-content: space-between; }
+.count-label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .45rem; min-width: 0; font-size: 1rem; }
+.count-label small { grid-column: 2; margin: 0; font-size: .82rem; font-weight: 500; line-height: 1.3; color: var(--color-ink-soft); }
+.stepper { gap: .25rem; }
+.stepper button { width: 48px; height: 48px; border-radius: 12px; }
+.stepper-count {
+  min-width: 2.6rem; text-align: center; font: 700 1.35rem var(--font-sans);
+  font-variant-numeric: lining-nums tabular-nums; color: var(--color-ink);
+}
+
+.booking-main .panel-title { margin-top: 1.1rem; }
+.panel-title small { flex-basis: 100%; }
+
+/* Fields: tall, 16px+ text (no iOS zoom), errors in words under the field. */
+.booking-main input:not([type=radio]) { min-height: 50px; font-size: max(1.02rem, 16px); border-radius: 12px; }
+.field-label { font-size: .95rem; }
+.field-error { font-size: .88rem; }
+.phone-input {
+  display: flex; align-items: stretch; border-radius: 12px; background: #fff;
+  box-shadow: 0 0 0 1px #cbb59e; transition: box-shadow .18s;
+}
+.phone-input:focus-within { box-shadow: 0 0 0 2px var(--color-copper); }
+.phone-input.is-invalid { box-shadow: 0 0 0 1px #c4453a; }
+.phone-prefix {
+  display: grid; place-items: center; padding: 0 .75rem; border-right: 1px solid #e6d6bd;
+  font: 700 1.02rem var(--font-sans); color: var(--color-ink-soft); font-variant-numeric: lining-nums tabular-nums;
+}
+.booking-main .phone-input input:not([type=radio]) {
+  box-shadow: none; background: transparent; letter-spacing: .03em; font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.booking-main .phone-input input:focus { box-shadow: none; }
+.add-email {
+  grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: .45rem;
+  min-height: 44px; padding: 0 .2rem; border: 0; background: none;
+  font: 600 .95rem var(--font-sans); color: var(--color-wine); text-align: left;
+}
+.add-email-text { text-decoration: underline; text-underline-offset: 3px; }
+.add-email svg { flex: none; color: var(--color-gold); }
+.field-note { font-size: .88rem; line-height: 1.45; }
+.booking-fields { grid-template-columns: 1fr; gap: .8rem; }
+
+/* The one action. */
+.booking-foot .pay-button { min-height: 54px; padding: .7rem 1.6rem; font-size: 1.08rem; font-weight: 700; }
+.foot-total span { font-size: .78rem; letter-spacing: .06em; }
+.foot-total strong { font-size: 1.35rem; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+/* Larger, more legible popup header text. */
+.head-note { font-size: .78rem; letter-spacing: .1em; }
+.close-booking { width: 44px; height: 44px; }
+
+/* --- receipt on a phone ---------------------------------------------------- */
+
+.receipt-watch {
+  display: flex; align-items: flex-start; gap: .5rem; padding: .7rem .85rem; border-radius: 12px;
+  background: #fff8e6; box-shadow: 0 0 0 1px #ecd7a6; font-size: .92rem; line-height: 1.45; color: #5c4210;
+}
+.receipt-watch svg { flex: none; margin-top: .15rem; }
+
+/* The QR, big, for the gate. */
+.gate-pass {
+  grid-column: 1 / -1; display: grid; justify-items: center; gap: .8rem; padding: 1.1rem 1rem 1.2rem;
+  border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px #e3cfab, 0 12px 28px #7a52121f;
+  text-align: center;
+}
+.gate-pass .ticket-qr { width: min(68vw, 15rem); height: auto; aspect-ratio: 1; }
+.gate-pass-text { display: grid; gap: .35rem; justify-items: center; max-width: 24rem; }
+.gate-pass-title { font: 700 1.1rem var(--font-display); color: var(--color-wine); }
+.gate-pass-hint {
+  display: flex; align-items: flex-start; gap: .5rem; text-align: left;
+  font-size: .9rem; color: var(--color-ink-soft);
+}
+.gate-pass-hint svg { flex: none; margin-top: .2em; color: var(--color-gold); }
+.receipt-detail dt { font-size: .9rem; }
+.receipt-detail > div { padding: .6rem .9rem; }
+.receipt-line { font-size: 1.02rem; }
+.reference button { min-height: 40px; font-size: .88rem; }
+
+.button.whatsapp { background: #1f8f4e; color: #fff; box-shadow: 0 6px 18px #1f8f4e33; }
+.receipt-actions .button, .receipt-links .ghost-button { min-height: 50px; }
+.ghost-button.install { color: var(--color-wine); font-weight: 700; }
+
+/* --- My tickets ------------------------------------------------------------- */
+
+.my-tickets { display: grid; gap: 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); }
+.my-tickets ul { display: grid; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+.my-ticket {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .75rem;
+  min-height: 64px; padding: .75rem .85rem; border-radius: 14px; background: #fff;
+  box-shadow: 0 0 0 1px #e3cfab; color: inherit; text-decoration: none;
+}
+.my-ticket:hover { box-shadow: 0 0 0 1px #c59b43, 0 6px 16px #7a52121a; }
+.my-ticket-icon {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
+  background: #fff3d6; color: var(--color-wine);
+}
+.my-ticket-text { display: grid; gap: .15rem; min-width: 0; }
+.my-ticket-text b { font: 700 1.02rem var(--font-display); color: var(--color-wine); }
+.my-ticket-text small { display: flex; align-items: center; gap: .3rem; font-size: .88rem; color: var(--color-ink-soft); }
+.my-ticket-status { padding: .2rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.my-ticket-status.confirmed { background: #e6f4ea; color: #1d6b3b; }
+.my-ticket-status.pending { background: #fdf0d2; color: #7a4f0c; }
+.my-tickets-empty { font-size: 1rem; line-height: 1.55; color: var(--color-ink-soft); }
+.my-tickets-new { justify-self: center; min-height: 50px; }
+
+/* --- tablet and down: the chip replaces the summary aside ------------------- */
+
+@media (max-width: 860px) {
+  .booking-form .booking-summary { display: none; }
+}
+
+/* --- phone: a bottom sheet -------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .modal-backdrop { padding: .6rem 0 0; place-items: end stretch; background: #2a070e33; }
+  .modal-card {
+    height: 100%; border-radius: 20px 20px 0 0;
+    animation: sheet-in .3s cubic-bezier(.2,.8,.3,1) both;
+  }
+  /* A grab handle, so it reads as a sheet over the page. */
+  .booking-head::before {
+    content: ''; position: absolute; top: .35rem; left: 50%; width: 38px; height: 4px;
+    margin-left: -19px; border-radius: 99px; background: #ffffff59;
+  }
+  .booking-head { padding-top: 1rem; }
+  .booking-main { padding: .9rem 1rem 1.2rem; }
+  .booking-foot { gap: .8rem; padding: .65rem 1rem max(.75rem, env(safe-area-inset-bottom)); }
+  .booking-foot .pay-button { flex: 1; }
+  .my-ticket { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .my-ticket-status { grid-column: 2; justify-self: start; grid-row: 2; }
+  .my-ticket > svg:last-child { grid-row: 1 / span 2; grid-column: 3; }
+  .my-ticket-icon { grid-row: 1 / span 2; }
+  .receipt { gap: .9rem; }
+  .receipt-actions { display: grid; width: 100%; justify-content: stretch; }
+  /* A short list needs no full-height sheet. */
+  .modal-card:has(.my-tickets) { height: auto; max-height: 100%; }
+  .receipt-actions .button { width: 100%; }
+}
+@keyframes sheet-in { from { transform: translateY(100%) } }
+@media (prefers-reduced-motion: reduce) { .modal-card { animation: none; } }
+
+/* Tamil runs longer: let buttons wrap rather than overflow. */
+html:lang(ta) .booking-foot .pay-button, html:lang(ta) .choice-change { white-space: normal; text-align: center; line-height: 1.3; }
