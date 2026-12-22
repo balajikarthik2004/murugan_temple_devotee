@@ -6,7 +6,7 @@ import { Flourish } from './Art'
 import { byId, highlights, MAX_PEOPLE, programme } from './festival'
 import { Darshan } from './Darshan'
 import { Modal } from './Modal'
-import { MyTickets, useSavedTickets } from './MyTickets'
+import { MyTickets, PaymentNews, useSavedTickets } from './MyTickets'
 import hero from './assets/hero-murugan.webp'
 import laptopHero from './assets/hero-murugan-wide.jpg'
 import visit from './assets/visit-hill.png'
@@ -283,6 +283,11 @@ export default function App() {
 
   // Drop the fragment without scrolling the page or leaving the popup in history.
   const close = useCallback(() => {
+    // Opened from the phone's time-slot page: step back to that page instead.
+    if (location.hash.startsWith('#book/') && (history.state as { darshanStep?: string } | null)?.darshanStep) {
+      history.back()
+      return
+    }
     history.replaceState(null, '', location.pathname + location.search)
     setFragment('')
   }, [])
@@ -299,6 +304,8 @@ export default function App() {
   return <div id="top">
     <a className="skip" href="#programme">{t("Skip to darshan options")}</a>
     <Header />
+    {/* Paid in a UPI app and never came back? Say so the moment they return. */}
+    <PaymentNews active={!receipt} />
     <main>
       <Hero />
       <Darshan />
