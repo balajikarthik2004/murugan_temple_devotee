@@ -275,7 +275,8 @@ function SlotPage({ ticket, left, language, t, onBack, slotId, onSlot, people, o
         })}
 
         <section className="m-people" aria-labelledby="m-people-label">
-          <div>
+          <span className="m-people-icon" aria-hidden="true"><UsersRound size={22} /></span>
+          <div className="m-people-text">
             <h3 id="m-people-label">{t("Devotees")}</h3>
             <small>{family
               ? t("One price covers up to {count}").replace('{count}', String(maxPeople))
