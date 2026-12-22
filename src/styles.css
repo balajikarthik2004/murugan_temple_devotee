@@ -854,3 +854,37 @@ html:lang(ta) .offer-slot-choice { grid-template-columns: minmax(0, 1fr); }
   .ritual-card:hover img, .ritual-card:hover, .rail-row:hover .rail-card { transform: none; }
 }
 
+
+/*
+ * Payment news: the line under the header for a devotee who paid in GPay or
+ * PhonePe and never came back to the receipt. Green once the payment is in,
+ * cream while it is still on its way. Phone first: one column, big targets.
+ */
+.payment-news {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem .75rem;
+  width: min(100% - 2rem, 1160px); margin: .75rem auto 0; padding: .75rem .5rem .75rem 1rem;
+  border: 1px solid #ead7b4; border-radius: 14px; background: var(--color-cream); color: var(--color-ink);
+}
+.payment-news.is-paid { border-color: #b9dcc2; background: var(--color-forest-soft); }
+.payment-news-icon { display: grid; place-items: center; color: var(--color-gold); }
+.payment-news.is-paid .payment-news-icon { color: var(--color-forest-mid); }
+.payment-news p { margin: 0; display: grid; gap: .1rem; line-height: 1.35; }
+.payment-news p b { font-size: 1rem; }
+.payment-news.is-paid p b { color: var(--color-forest-deep); }
+.payment-news p span { font-size: .875rem; color: var(--color-ink-soft); }
+.payment-news-action {
+  grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: .25rem;
+  min-height: 44px; padding: .5rem 1rem; border-radius: 999px; font-weight: 700; text-decoration: none;
+  background: var(--color-wine); color: #ffffff;
+}
+.payment-news.is-paid .payment-news-action { background: var(--color-forest); }
+.payment-news-close {
+  grid-column: 3; grid-row: 1; display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--color-ink-soft); cursor: pointer;
+}
+.payment-news-close:hover { background: #00000008; }
+@media (min-width: 681px) {
+  .payment-news { grid-template-columns: auto minmax(0, 1fr) auto auto; padding-block: .6rem; }
+  .payment-news-action { grid-column: 3; grid-row: 1; }
+  .payment-news-close { grid-column: 4; }
+}

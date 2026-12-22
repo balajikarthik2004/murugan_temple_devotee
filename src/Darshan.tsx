@@ -7,49 +7,14 @@ import {
 import { useAvailability, type Availability } from './availability'
 import { bookings, isFamilyTicket, maxPeopleFor, priceFor, slotsIn, slotText, type Slot, type Ticket } from './festival'
 import { useSavedTickets } from './MyTickets'
+import { PhoneBooking } from './PhoneBooking'
+import { cardTime, isEvening, Ranges, slotIcon, SlotTime } from './slotTime'
 import './darshan.css'
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
 const ICON: Record<string, LucideIcon> = { brahma: Sunrise, homam: Flame, special: Sparkles, free: HandHeart }
 const BADGE: Record<string, string> = { brahma: 'Family ticket', homam: 'Includes Special Darshan' }
-
-/**
- * A clock time in Tamil, the way the site's Tamil copy writes it: 12-hour,
- * with the part of the day in front (அதிகாலை 4:00, மதியம் 1:30, இரவு 9:00).
- * Never 24-hour "railway" time — most devotees do not read it that way.
- */
-function tamilPart(minutes: number) {
-  if (minutes < 5 * 60 + 30) return 'அதிகாலை'
-  if (minutes < 12 * 60) return 'காலை'
-  if (minutes === 12 * 60) return 'நண்பகல்'
-  if (minutes < 15 * 60) return 'மதியம்'
-  if (minutes < 19 * 60) return 'மாலை'
-  return 'இரவு'
-}
-
-/** "4:00 AM – 1:30 PM" → "அதிகாலை 4:00 – மதியம் 1:30"; null if it is not a time range. */
-function tamilRange(range: string): string | null {
-  const match = range.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?\s*–\s*(\d{1,2}):(\d{2})\s*(AM|PM)$/)
-  if (!match) return null
-  const [, sh, sm, sp, eh, em, ep] = match
-  const minutes = (hour: string, minute: string, period: string) => (Number(hour) % 12 + (period === 'PM' ? 12 : 0)) * 60 + Number(minute)
-  const start = minutes(sh, sm, sp ?? ep)
-  const end = minutes(eh, em, ep)
-  const from = tamilPart(start)
-  const to = tamilPart(end)
-  return `${from} ${Number(sh)}:${sm} – ${to === from ? '' : to + ' '}${Number(eh)}:${em}`
-}
-
-function cardTime(time: string, language: string, t: (s: string) => string) {
-  if (language !== 'ta') return t(time)
-  // The site's own Tamil wording first; the same style worked out for any time it lacks.
-  if (t(time) !== time) return t(time)
-  return time.split('·').map(range => {
-    const part = range.trim()
-    return t(part) !== part ? t(part) : tamilRange(part) ?? t(part)
-  }).join(' · ')
-}
 
 function renderTimeSlots(time: string, t: (s: string) => string, language: string) {
   const parts = time.split('·').map(p => p.trim()).filter(Boolean)
@@ -77,44 +42,6 @@ function renderTimeSlots(time: string, t: (s: string) => string, language: strin
       <span className="offer-slot-time">{cardTime(time, language, t)}</span>
     </span>
   )
-}
-
-/** A session's hours: each range stays whole, so a line breaks only at the "·". */
-function Ranges({ text }: { text: string }) {
-  const parts = text.split(' · ')
-  return <>{parts.map((part, i) => <span key={i}>{i > 0 && ' · '}<span className="slot-time-side">{part}</span></span>)}</>
-}
-
-/**
- * A slot button's time. A Tamil time leads with the part of the day
- * ("அதிகாலை 4:00 – 5:30"); it goes on its own small line above the numbers,
- * so every button breaks in the same place instead of mid-range.
- */
-function SlotTime({ text }: { text: string }) {
-  const split = text.match(/^(\D+?)\s+(\d.*)$/)
-  const range = (value: string) => {
-    const [from, to] = value.split(' – ')
-    if (to === undefined) return value
-    return <><span className="slot-time-side">{from} –</span> <span className="slot-time-side">{to}</span></>
-  }
-  if (!split) return <span className="free-slot-time">{range(text)}</span>
-  return <span className="free-slot-time"><small className="free-slot-part">{split[1]}</small>{range(split[2])}</span>
-}
-
-/** Icon for a main slot or time slot, from its name. */
-function slotIcon(label: string): LucideIcon {
-  if (label === 'Evening') return Moon
-  if (label === 'Morning' || label === 'Brahma Muhurtham') return Sunrise
-  if (label === 'Homam') return Flame
-  return Clock3
-}
-
-/** Whether a time slot such as "3:30 – 5:00 PM" starts after the afternoon break. */
-function isEvening(slot: Slot) {
-  const match = slot.time.match(/^(\d{1,2}):\d{2}\s*(AM|PM)?\s*–\s*\d{1,2}:\d{2}\s*(AM|PM)$/)
-  if (!match) return false
-  const hour = Number(match[1]) % 12
-  return (match[2] ?? match[3]) === 'PM' && hour >= 3
 }
 
 /** The time slots inside one main slot, shown under the cards once it is chosen. */
@@ -173,7 +100,7 @@ function SlotPanel({ ticket, session, chosen, left, onPick, t }: {
   )
 }
 
-/** Phones get the one-column layout: collapsed cards, slots inside the card, a sticky bar. */
+/** Phones get their own two-step flow: ticket cards, then a full-screen time-slot page. */
 const PHONE = '(max-width: 680px)'
 function usePhone() {
   const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE).matches)
@@ -187,9 +114,13 @@ function usePhone() {
 }
 
 /** Bring the time slots into view once a main slot is opened. */
-function revealPanel() {
+function revealPanel(ticketId?: string) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  setTimeout(() => document.getElementById('slot-panel')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }), 60)
+  setTimeout(() => {
+    const target = document.getElementById('slot-panel')
+      ?? (ticketId ? document.getElementById('offer-' + ticketId)?.querySelector('.darshan-details') : null)
+    target?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' })
+  }, 60)
 }
 
 export function Darshan() {
@@ -244,11 +175,6 @@ export function Darshan() {
   const bookingHref = `#book/${selected}/${people}` + (activeSlot ? `/${activeSlot.id}` : '')
 
   function choose(ticket: Ticket) {
-    // On a phone the other cards fold away, which moves this one: keep it under the thumb.
-    if (phone && ticket.id !== selected) {
-      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      setTimeout(() => document.getElementById('offer-' + ticket.id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }), 40)
-    }
     setSelected(ticket.id)
     setDevotees(d => Math.min(d, maxPeopleFor(ticket)))
   }
@@ -281,7 +207,7 @@ export function Darshan() {
             </ul>
           )}
         </div>
-        {ticket.slots && phone && selected === ticket.id && ticket.sessions?.length === 1 ? null : ticket.slots ? (
+        {ticket.slots ? (
           <div className="offer-slot-choice" role="group" aria-label={t("Choose a time slot")}>
             {(ticket.sessions ?? ticket.slots).map(row => {
               const inside = ticket.sessions ? slotsIn(ticket, row.label) : [row as Slot]
@@ -358,7 +284,7 @@ export function Darshan() {
           </div>
         </header>
 
-        <div className="darshan-board">
+        {phone ? <PhoneBooking left={left} /> : <div className="darshan-board">
           <fieldset className="darshan-offers">
             <legend className="sr-only">{t("Choose your ticket type")}</legend>
             {bookings.map(ticket => {
@@ -380,7 +306,8 @@ export function Darshan() {
                       name="darshan-ticket"
                       value={ticket.id}
                       checked={isSelected}
-                      onChange={() => choose(ticket)}
+                      onChange={() => { choose(ticket); revealPanel(ticket.id) }}
+                      onClick={() => { if (isSelected) revealPanel(ticket.id) }}
                       aria-label={t(ticket.name) + ', ' + priceText + (free ? '' : ' / ' + unitLabel)}
                     />
 
@@ -391,7 +318,7 @@ export function Darshan() {
                         {ticket.subtitle && (language !== 'ta' || (!ticket.capacity && !ticket.benefits?.includes(ticket.subtitle))) && (
                           <span className="offer-subtitle">{t(ticket.subtitle)}</span>
                         )}
-                        {family && ticket.tamil && (
+                        {family && ticket.tamil && ticket.id !== 'homam' && (
                           <span className="offer-tamil" lang="ta">{ticket.tamil}</span>
                         )}
                       </div>
@@ -414,17 +341,12 @@ export function Darshan() {
                     </div>
                   </label>
                   {renderDetails(ticket)}
-                  {/* On a phone the time slots open inside the card that was tapped. */}
-                  {phone && isSelected && showPanel && (
-                    <SlotPanel ticket={activeTicket} session={openSession} chosen={activeSlot} left={left} t={t}
-                      onPick={slot => setSlots(current => ({ ...current, [activeTicket.id]: slot.id }))} />
-                  )}
                 </div>
               )
             })}
           </fieldset>
 
-          {!phone && showPanel && (
+          {showPanel && (
             <SlotPanel ticket={activeTicket} session={openSession} chosen={activeSlot} left={left} t={t}
               onPick={slot => setSlots(current => ({ ...current, [activeTicket.id]: slot.id }))} />
           )}
@@ -472,11 +394,11 @@ export function Darshan() {
               onClick={needsSession ? () => (document.getElementById('slot-panel') ?? document.getElementById('offer-' + activeTicket.id))?.scrollIntoView({ block: 'center' }) : undefined}>
               <span className="summary-cta-price">{totalAmount === 0 ? t('Free') : currency.format(totalAmount)}</span>
               <span className="summary-cta-sep" aria-hidden="true" />
-              <span>{t(phone ? "Continue" : "Continue to booking")}</span>
+              <span>{t("Continue to booking")}</span>
               <ArrowRight size={17} aria-hidden="true" />
             </a>
           </div>
-        </div>
+        </div>}
 
         <div className="darshan-support">
           <div className="support-heading">

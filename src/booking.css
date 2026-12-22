@@ -516,6 +516,12 @@
   background: #fff8e6; box-shadow: 0 0 0 1px #ecd7a6; font-size: .92rem; line-height: 1.45; color: #5c4210;
 }
 .receipt-watch svg { flex: none; margin-top: .15rem; }
+/* Paying in a UPI app: the WhatsApp ticket means coming back is optional. */
+.receipt-upi {
+  display: flex; align-items: flex-start; gap: .5rem; margin-top: .6rem; padding: .7rem .85rem; border-radius: 12px;
+  background: var(--color-forest-soft); box-shadow: 0 0 0 1px #c9e3cf; font-size: .92rem; line-height: 1.45; color: var(--color-forest-deep);
+}
+.receipt-upi svg { flex: none; margin-top: .15rem; color: var(--color-forest-mid); }
 
 /* The QR, big, for the gate. */
 .gate-pass {

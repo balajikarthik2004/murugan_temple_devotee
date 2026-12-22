@@ -36,13 +36,14 @@
     "tamil": "ஹோமம் + சிறப்பு தரிசனம்",
     "time": "9:00 AM – 12:00 PM",
     "price": 2000,
-    "unit": "person",
+    "unit": "ticket",
     "maxPeople": 4,
     "benefits": [
       "Sankalpam in your name at the Homam",
       "Special Darshan included",
       "Family Archana",
-      "Prasadam bag"
+      "Prasadam bag",
+      "Up to 4 people per ticket"
     ],
     "sessions": [
       { "label": "Homam", "time": "9:00 AM – 12:00 PM" }

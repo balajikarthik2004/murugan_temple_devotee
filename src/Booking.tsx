@@ -1,7 +1,7 @@
 import { useLanguage } from './Language'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
-  CalendarDays, Check, ChevronRight, Clock3, Copy, Download, LoaderCircle, Mail, MapPin, MessageCircle,
+  CalendarDays, Check, ChevronRight, Clock3, Copy, Download, LoaderCircle, Mail, MapPin,
   Minus, Pencil, Plus, RefreshCw, ShieldCheck, Smartphone, SunMedium, Ticket, UsersRound, X,
 } from 'lucide-react'
 import {
@@ -10,12 +10,11 @@ import {
 import bookingVel from './assets/booking-vel.webp'
 import ticketHeader from './assets/ticket-header.png'
 import { useAvailability } from './availability'
-import { useInstall } from './install'
 import { indianMobile } from './phone'
 import { pay, type Payer } from './razorpay'
 import {
   downloadTicket, dropTicket, forgetHolder, printTicket, qrPath, recallBooker, recallHolder, receiptUrl,
-  rememberBooker, rememberHolder, saveTicket, whatsappLink, type TicketHolder,
+  rememberBooker, rememberHolder, saveTicket, type TicketHolder,
 } from './ticket'
 import './booking.css'
 
@@ -33,6 +32,8 @@ type Receipt = {
 type Shared = { onClose: () => void; onBusy: (busy: boolean) => void }
 
 const label = (item: Item) => item.name
+/** "+91 •••••43210": enough for the devotee to recognise their number, on a screen others may see. */
+const maskMobile = (mobile: string) => '+91 •••••' + mobile.replace(/\D/g, '').slice(-5)
 const money = (paise: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: paise % 100 ? 2 : 0 }).format(paise / 100)
 
@@ -228,7 +229,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
                   <input ref={emailInput} type="email" autoComplete="email" maxLength={254} placeholder="you@example.com"
                     value={email} onChange={field => setEmail(field.target.value)} /></label>
               : <button type="button" className="add-email" onClick={() => setWithEmail(true)}>
-                  <Mail size={16} aria-hidden="true" /><span><span className="add-email-text">{t("Also send a copy by email")}</span> <span className="field-optional">({t("optional")})</span></span>
+                  <Mail size={16} aria-hidden="true" /><span><span className="add-email-text">{t("Email address")}</span> <span className="field-optional">({t("optional")})</span></span>
                 </button>}
           </div>
           <p className="field-note"><ShieldCheck size={15} aria-hidden="true" />{total === 0
@@ -410,7 +411,15 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
   const [holder, setHolder] = useState<TicketHolder | null>(() => recallHolder(id))
   const ticketRef = useRef<HTMLElement>(null)
   const inCheckout = useRef(false)
-  const polls = useRef(0)
+  // Ends Razorpay's window from our side, once the service knows the booking is paid.
+  const closeCheckout = useRef<(() => void) | null>(null)
+  // When this page started watching, so checks slow down the longer it waits.
+  const watchingSince = useRef(Date.now())
+  // Set when the devotee comes back from a UPI app while checkout is still open.
+  const [returnedAt, setReturnedAt] = useState(0)
+  // The mobile the WhatsApp ticket goes to, shown (masked) while they pay.
+  const [payingFrom, setPayingFrom] = useState('')
+  const recheck = useCallback(() => setRefresh(value => value + 1), [])
   const heading = useRef<HTMLHeadingElement>(null)
   const item = receipt && byId(receipt.ticket)
 
@@ -446,14 +455,16 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
     try {
       // A later "Pay now" on this device still knows the name and mobile from the booking.
       const who = payer ?? { name: holder?.name, mobile: indianMobile(holder?.phone ?? '') ?? undefined }
-      const payment = await pay(receipt.order, receipt.total, item?.name || 'Thaipusam ticket', who)
+      setPayingFrom(who.mobile ?? '')
+      const payment = await pay(receipt.order, receipt.total, item?.name || 'Thaipusam ticket', who,
+        close => { closeCheckout.current = close })
       if (payment) {
         setReceipt(await readReceipt(await fetch('/api/bookings/' + encodeURIComponent(id) + '/verify', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payment),
         })))
       } else setRefresh(value => value + 1)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Please check your booking status.') }
-    finally { inCheckout.current = false; setPaying(false) }
+    finally { inCheckout.current = false; closeCheckout.current = null; setReturnedAt(0); setPaying(false) }
   }, [id, item, receipt, holder])
 
   // Carry straight on into checkout when the booking was just created here.
@@ -465,12 +476,54 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
     }
   }, [receipt, id, openPayment])
 
-  // A payment may also land through the gateway's webhook — look again, for a while.
+  /*
+   * A UPI payment often finishes in GPay or PhonePe, and the devotee may come
+   * back much later, or never (the webhook, the service's own sweep and the
+   * WhatsApp ticket cover that). While this page is open and the booking is
+   * still pending it keeps asking: every 5 s for two minutes, every 15 s up to
+   * a quarter of an hour, then once a minute. It skips a turn while the page is
+   * hidden, and asks at once when the devotee comes back to it.
+   */
   useEffect(() => {
-    if (!receipt || receipt.status !== 'pending' || paying || polls.current >= 25) return
-    const timer = setTimeout(() => { polls.current += 1; setRefresh(value => value + 1) }, 12000)
+    if (!receipt || receipt.status !== 'pending' || paying) return
+    const waited = Date.now() - watchingSince.current
+    const wait = waited < 2 * 60_000 ? 5_000 : waited < 15 * 60_000 ? 15_000 : 60_000
+    const timer = setTimeout(() => { if (!document.hidden) recheck() }, wait)
     return () => clearTimeout(timer)
-  }, [receipt, paying])
+  }, [receipt, paying, refresh, recheck])
+
+  // Back from the UPI app (or the browser restored this page): look straight away.
+  const pendingNow = receipt?.status === 'pending'
+  useEffect(() => {
+    if (!pendingNow) return
+    const back = () => {
+      if (document.hidden) return
+      if (inCheckout.current) setReturnedAt(Date.now())
+      recheck()
+    }
+    document.addEventListener('visibilitychange', back)
+    window.addEventListener('focus', back)
+    window.addEventListener('pageshow', back)
+    return () => {
+      document.removeEventListener('visibilitychange', back)
+      window.removeEventListener('focus', back)
+      window.removeEventListener('pageshow', back)
+    }
+  }, [pendingNow, recheck])
+
+  // Back while Razorpay's window is still open: check every 4 s for three minutes,
+  // since the window itself may never hear back from the UPI app.
+  useEffect(() => {
+    if (!paying || !returnedAt || receipt?.status !== 'pending') return
+    if (Date.now() - returnedAt > 3 * 60_000) return
+    const timer = setTimeout(recheck, 4_000)
+    return () => clearTimeout(timer)
+  }, [paying, returnedAt, receipt, refresh, recheck])
+
+  // The service says it is paid: close Razorpay's window and show the ticket.
+  useEffect(() => {
+    if (paying && receipt?.status === 'confirmed') closeCheckout.current?.()
+  }, [paying, receipt?.status])
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(id); setCopied(true); setTimeout(() => setCopied(false), 2000) }
@@ -489,17 +542,10 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
 
   const state = receipt ? STATUS[receipt.status] : null
   const confirmed = receipt?.status === 'confirmed'
-  const install = useInstall()
   // While Razorpay's sheet is open, this page only has to say what is going on.
   const completing = paying && receipt?.status === 'pending'
-  const watching = receipt?.status === 'pending' && !paying && polls.current < 25
-  const entry = receipt?.slot ? slotText(receipt.slot, t) : item?.time ? t(item.time) : ''
-  const shareText = receipt && [
-    t("Thaipusam 2027 · Azhagan Murugan Temple, Hosur"),
-    `${t(item ? item.name : receipt.ticketName)} · ${t("Friday, 22 January 2027")}${entry ? ' · ' + entry : ''}`,
-    `${receipt.people} ${t(receipt.people === 1 ? 'devotee' : 'devotees')}${holder?.name ? ' · ' + holder.name : ''}`,
-    t("Show this QR ticket at the entrance:") + ' ' + receiptUrl(receipt.reference),
-  ].join('\n')
+  const watching = receipt?.status === 'pending' && !paying
+  const whatsappTo = payingFrom || indianMobile(holder?.phone ?? '') || ''
 
   return <>
     <Head title={t("Your booking")} note={t("Thaipusam · 22 January 2027")} onClose={onClose} locked={paying} />
@@ -514,6 +560,10 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
           </h3>
           {error && <p className="booking-error" role="alert">{t(error)}</p>}
           {completing && !error && <p className="receipt-line">{t("Finish paying in the Razorpay window. Please don't close this page.")}</p>}
+          {(completing || watching) && !error && <p className="receipt-upi"><Smartphone size={16} aria-hidden="true" />
+            <span>{whatsappTo
+              ? t("Paid in GPay or PhonePe? Come back here — or just wait: your ticket will be sent on WhatsApp to {number}.").replace('{number}', maskMobile(whatsappTo))
+              : t("Paid in GPay or PhonePe? Come back here — or just wait: your ticket will be sent on WhatsApp.")}</span></p>}
           {receipt && !confirmed && !completing && !error && <p className="receipt-line">{t(state!.line)}</p>}
           {watching && !error && <p className="receipt-watch"><LoaderCircle className="spin" size={16} aria-hidden="true" />
             {t("Already paid? Confirming with your bank can take a minute — this page updates by itself.")}</p>}
@@ -561,12 +611,6 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
               {confirmed && <button type="button" className="button wine" onClick={saveTicketFile} disabled={saving}>
                 <Download size={18} aria-hidden="true" />{t(saving ? "Preparing ticket…" : "Download ticket")}
               </button>}
-              {confirmed && shareText && <a className="button whatsapp" href={whatsappLink(shareText)} target="_blank" rel="noopener noreferrer">
-                <MessageCircle size={18} aria-hidden="true" />{t("Share on WhatsApp")}
-              </a>}
-              {confirmed && install && <button type="button" className="ghost-button install" onClick={() => void install()}>
-                <Smartphone size={16} aria-hidden="true" />{t("Add to home screen")}
-              </button>}
               {receipt.status === 'cancelled' && <a className="button wine" href="#programme">{t("Start a new booking")} <ChevronRight size={18} aria-hidden="true" /></a>}
             </div>
           )}
@@ -577,7 +621,7 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
             {confirmed && <button type="button" className="ghost-button" onClick={copy}>
               {copied ? <><Check size={15} aria-hidden="true" />{t("Reference copied")}</> : <><Copy size={15} aria-hidden="true" />{t("Copy reference")}</>}
             </button>}
-            <button type="button" className="ghost-button" onClick={onClose} disabled={paying}>{t("Back to the festival")}</button>
+            <button type="button" className="ghost-button" onClick={() => { location.hash = 'programme' }} disabled={paying}>{t("Back to booking")}</button>
           </div>
         </div>
       </div>
