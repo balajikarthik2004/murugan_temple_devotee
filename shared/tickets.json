@@ -37,6 +37,7 @@
     "time": "9:00 AM – 12:00 PM",
     "price": 2000,
     "unit": "person",
+    "maxPeople": 4,
     "benefits": [
       "Sankalpam in your name at the Homam",
       "Special Darshan included",

@@ -200,7 +200,7 @@ export function Darshan() {
   const [slots, setSlots] = useState<Record<string, string>>({})
   const [devotees, setDevotees] = useState(1)
   /** The main slot opened on each card. */
-  const [opened, setOpened] = useState<Record<string, string>>({})
+  const [opened, setOpened] = useState<Record<string, string>>({ brahma: 'Brahma Muhurtham' })
 
   const freeTicket = bookings.find(b => b.capacity)
   const left = useAvailability(freeTicket?.id)
@@ -208,7 +208,7 @@ export function Darshan() {
   /**
    * The main slot whose time slots show on a card. Choosing the card is enough
    * to see them: until the devotee taps another main slot, the first one with
-   * several time slots still open is shown (Morning; Homam; Regular Special Darshan).
+   * several time slots still open is shown when the card has no default.
    */
   const sessionFor = (ticket: Ticket): string | undefined => {
     if (opened[ticket.id]) return opened[ticket.id]
@@ -216,9 +216,8 @@ export function Darshan() {
       ?? ticket.sessions?.[0]?.label
   }
   /**
-   * The time slot chosen on a card: only ever one the devotee tapped. Nothing is
-   * picked for them — the time is the one thing they must not get by accident.
-   * A main slot that is a single time (Brahma Muhurtham) is chosen by tapping it.
+   * An opened session with one available time selects that slot, including
+   * the default Brahma Muhurtham session. Other sessions require a time choice.
    */
   const chosenSlotFor = (ticket: Ticket): Slot | undefined => {
     const picked = ticket.slots?.find(slot => slot.id === slots[ticket.id])
@@ -405,7 +404,7 @@ export function Darshan() {
                       <span className="offer-price">
                         <b>{priceText}</b>{!free && <> / <span>{unitLabel}</span></>}
                       </span>
-                      {family && ticket.maxPeople && (
+                      {!ticket.capacity && ticket.maxPeople && (
                         <span className="offer-cap"><UsersRound size={13} aria-hidden="true" />{t("Max {count}").replace('{count}', String(ticket.maxPeople))}</span>
                       )}
                       {ticket.capacity && ticket.maxPeople && (
