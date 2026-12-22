@@ -421,64 +421,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .m-slot, .m-slot-bar i { transition: none; } }
 
-/* The devotee count: a decision, not a footnote, so it carries the darshan's colour. */
-.m-people {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  padding: .95rem .9rem;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--accent-soft), #fff 85%);
-  border: 1.5px solid var(--accent-line);
-  box-shadow: 0 6px 18px rgba(45, 22, 10, 0.08);
-}
-.m-people-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: linear-gradient(140deg, var(--accent), var(--accent-2));
-  color: #fff;
-}
-.m-people-text { flex: 1; min-width: 0; }
-.m-people h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--accent-ink); }
-.m-people small { display: block; margin-top: .1rem; font-size: .85rem; font-weight: 600; color: #5b4840; }
-.m-stepper {
-  display: flex;
-  align-items: center;
-  gap: .25rem;
-  flex: none;
-  padding: .25rem;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1.5px var(--accent-line);
-}
-.m-stepper button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 0;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  cursor: pointer;
-}
-/* "+" is the likelier tap, so it is the solid one. */
-.m-stepper button:last-child { background: var(--accent); color: #fff; box-shadow: 0 4px 10px rgba(45, 22, 10, 0.2); }
-.m-stepper button:disabled { background: #f1ece6; color: #b3a79c; box-shadow: none; cursor: not-allowed; }
-.m-stepper button:focus-visible { outline: 2px solid #820f2b; outline-offset: 2px; }
-.m-stepper span {
-  min-width: 2.2ch;
-  text-align: center;
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #2b1b17;
-  font-variant-numeric: tabular-nums;
-}
-
 .m-step-foot {
   display: grid;
   gap: .55rem;
@@ -500,6 +442,7 @@
 .m-step-summary strong { font-size: .95rem; font-weight: 700; color: #3a1c08; }
 .m-step-summary small { font-size: .82rem; color: #6b584b; }
 .m-step-summary b { flex: none; font-size: 1.35rem; font-weight: 800; color: var(--accent-ink); }
+.m-step-summary b small { font-size: .82rem; font-weight: 600; color: #6b584b; }
 .m-step-cta {
   display: flex;
   align-items: center;
