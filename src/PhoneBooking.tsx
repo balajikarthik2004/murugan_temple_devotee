@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  ArrowRight, BadgePercent, CalendarDays, Check, ChevronLeft, Flame, Flower2, HandHeart, Minus, Moon, Plus, Sparkles, Star,
+  ArrowRight, BadgePercent, CalendarDays, Check, ChevronLeft, Flame, Flower2, HandHeart, Moon, Sparkles, Star,
   Sunrise, UsersRound, type LucideIcon,
 } from 'lucide-react'
 import { useLanguage } from './Language'
 import type { Availability } from './availability'
-import { bookings, isFamilyTicket, maxPeopleFor, priceFor, RECOMMENDED, slotsIn, slotText, type Slot, type Ticket } from './festival'
+import { bookings, isFamilyTicket, maxPeopleFor, RECOMMENDED, slotsIn, slotText, type Slot, type Ticket } from './festival'
 import { cardTime, isEvening, Ranges, slotIcon, SlotTime } from './slotTime'
 import './phone-booking.css'
 
@@ -20,14 +20,13 @@ const stepIn = (state: unknown) => (state as StepState)?.darshanStep ?? null
 /**
  * The phone booking flow, laid out like an app:
  *   1. every darshan as a full card with what it includes;
- *   2. tapping one opens a page of its time slots and the devotee count;
+ *   2. tapping one opens a page of its time slots;
  *   3. Continue opens the booking form (the same popup the desktop uses).
  */
 export function PhoneBooking({ left }: { left: Availability | null }) {
   const { t, language } = useLanguage()
   const [openId, setOpenId] = useState<string | null>(() => stepIn(history.state))
   const [slots, setSlots] = useState<Record<string, string>>({})
-  const [people, setPeople] = useState<Record<string, number>>({})
   /** Set once a booking completes, so Back does not bring its time-slot page back. */
   const finished = useRef(false)
 
@@ -65,7 +64,6 @@ export function PhoneBooking({ left }: { left: Availability | null }) {
         <SlotPage
           key={ticket.id} ticket={ticket} left={left} language={language} t={t} onBack={back}
           slotId={slots[ticket.id]} onSlot={id => setSlots(current => ({ ...current, [ticket.id]: id }))}
-          people={people[ticket.id] ?? 1} onPeople={count => setPeople(current => ({ ...current, [ticket.id]: count }))}
         />,
         document.body,
       )}
@@ -150,10 +148,10 @@ function TicketCard({ ticket, onOpen }: { ticket: Ticket; onOpen: () => void }) 
   )
 }
 
-/** Step 2: the chosen darshan's time slots and devotee count, as its own page. */
-function SlotPage({ ticket, left, language, t, onBack, slotId, onSlot, people, onPeople }: {
+/** Step 2: the chosen darshan's time slots, as its own page. Devotees are added on the booking form. */
+function SlotPage({ ticket, left, language, t, onBack, slotId, onSlot }: {
   ticket: Ticket; left: Availability | null; language: string; t: (s: string) => string; onBack: () => void
-  slotId?: string; onSlot: (id: string) => void; people: number; onPeople: (count: number) => void
+  slotId?: string; onSlot: (id: string) => void
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const leave = useRef(onBack)
@@ -164,13 +162,9 @@ function SlotPage({ ticket, left, language, t, onBack, slotId, onSlot, people, o
   // A main slot with one time is that time: chosen for the devotee when it is the only one.
   const only = all.filter(isOpen).length === 1 ? all.find(isOpen) : undefined
   const chosen = all.find(slot => slot.id === slotId && isOpen(slot)) ?? only
-  const slotLeft = capacity && chosen ? left?.[chosen.id] : undefined
-  const maxPeople = Math.max(1, Math.min(maxPeopleFor(ticket), slotLeft ?? Infinity))
-  const count = Math.min(people, maxPeople)
-  const total = priceFor(ticket, count)
   const family = isFamilyTicket(ticket)
   const Icon = ICON[ticket.id] ?? Flower2
-  const href = `#book/${ticket.id}/${count}` + (chosen ? `/${chosen.id}` : '')
+  const href = `#book/${ticket.id}/1` + (chosen ? `/${chosen.id}` : '')
 
   // A page of its own: the site behind stays still, and the page starts at its title.
   useEffect(() => {
@@ -274,33 +268,14 @@ function SlotPage({ ticket, left, language, t, onBack, slotId, onSlot, people, o
           )
         })}
 
-        <section className="m-people" aria-labelledby="m-people-label">
-          <div>
-            <h3 id="m-people-label">{t("Devotees")}</h3>
-            <small>{family
-              ? t("One price covers up to {count}").replace('{count}', String(maxPeople))
-              : t("Up to {count} per booking").replace('{count}', String(maxPeople))}</small>
-          </div>
-          <div className="m-stepper" role="group" aria-labelledby="m-people-label">
-            <button type="button" aria-label={t("Decrease devotees")} disabled={count <= 1} onClick={() => onPeople(Math.max(1, count - 1))}>
-              <Minus size={18} aria-hidden="true" />
-            </button>
-            <span aria-live="polite">{count}</span>
-            <button type="button" aria-label={t("Increase devotees")} disabled={count >= maxPeople} onClick={() => onPeople(Math.min(maxPeople, count + 1))}>
-              <Plus size={18} aria-hidden="true" />
-            </button>
-          </div>
-        </section>
       </div>
 
       <footer className="m-step-foot">
         <div className="m-step-summary" aria-live="polite">
           <span>
             <strong>{chosen ? slotText(chosen, t) : t("No time slot chosen yet")}</strong>
-            <small>{count} {t(count === 1 ? 'devotee' : 'devotees')}
-              {ticket.price > 0 && (family ? ' · ' + t("One ticket") : ` · ${currency.format(ticket.price)} × ${count}`)}</small>
           </span>
-          <b>{total === 0 ? t('Free') : currency.format(total)}</b>
+          <b>{ticket.price === 0 ? t('Free') : <>{currency.format(ticket.price)}<small> / {t(family ? 'Ticket' : 'Person')}</small></>}</b>
         </div>
         <a className={chosen ? 'm-step-cta' : 'm-step-cta is-waiting'} href={chosen ? href : undefined}
           aria-disabled={!chosen || undefined} onClick={proceed}>

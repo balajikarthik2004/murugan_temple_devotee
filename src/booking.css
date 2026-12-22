@@ -607,3 +607,27 @@
 
 /* Tamil runs longer: let buttons wrap rather than overflow. */
 html:lang(ta) .booking-foot .pay-button, html:lang(ta) .choice-change { white-space: normal; text-align: center; line-height: 1.3; }
+
+/* Phone: the devotee count is the one choice left on this page, so it stands out. */
+@media (max-width: 680px) {
+  .count-row {
+    margin-top: .85rem;
+    padding: .85rem .7rem .85rem .85rem;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fbeef0, #fffaf3 80%);
+    box-shadow: 0 0 0 1.5px #ecc7cf, 0 6px 18px rgba(107, 16, 48, 0.1);
+  }
+  .count-label { font-size: 1.08rem; font-weight: 800; color: var(--color-wine); }
+  .count-label svg {
+    width: 38px; height: 38px; padding: 9px; box-sizing: border-box; grid-row: span 2;
+    border-radius: 12px; background: linear-gradient(140deg, #6b1030, #a1284c); color: #fff;
+  }
+  .count-label small { font-size: .84rem; font-weight: 600; color: #5b4840; }
+  .stepper { padding: .2rem; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px #ecc7cf; }
+  .stepper button { width: 44px; height: 44px; border-radius: 50%; box-shadow: none; background: #fbeef0; color: var(--color-wine); }
+  /* "+" is the likelier tap, so it is the solid one. */
+  .stepper button:last-child { background: #7b1429; color: #fff; box-shadow: 0 4px 10px rgba(107, 16, 48, 0.25); }
+  .stepper button:last-child:hover:not(:disabled) { background: #69102b; }
+  .stepper button:disabled { opacity: 1; background: #f1ece6; color: #b3a79c; box-shadow: none; }
+  .stepper-count { min-width: 2.2rem; font-size: 1.4rem; font-weight: 800; }
+}
