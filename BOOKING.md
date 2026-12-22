@@ -58,6 +58,18 @@ today. The devotee's name and phone live in `localStorage` on the device that bo
 the public receipt deliberately carries no contact details, so that is the only way the
 ticket can show them.
 
+## Counter bookings
+
+Walk-up devotees are booked at the temple counter, not here: temple staff use the
+**Counter** page of the admin dashboard (permission `CounterBooking`). The booker
+picks the darshan and slot, enters the devotee's name and mobile, and takes cash or
+shows a Razorpay UPI QR. The booking is confirmed only once cash is confirmed under the
+booker's account or Razorpay reports the UPI payment captured. The ticket then prints
+on the counter's 80 mm thermal printer. Its QR is the same receipt link as an online
+ticket, so `/booking/<reference>` on this site shows it and the gate scans it like any
+other. Nothing on this site or its proxy changed for this; see the admin service's
+`CLAUDE.md` ("Counter sales").
+
 ## WhatsApp tickets
 
 Once a booking is confirmed, the admin service sends the devotee their ticket on
