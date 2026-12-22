@@ -687,6 +687,33 @@ ul, ol { list-style: none; }
 }
 .festival-footer a:focus-visible { outline-color: var(--color-gold-light); }
 
+/* Office bearers: role, name and a number to call, side by side on wide screens. */
+.footer-committee { border-top: 1px solid #f1cf8038; padding-block: 1.1rem 1.2rem; }
+.footer-committee h2 {
+  margin: 0 0 .75rem; font: 700 .78rem var(--font-sans);
+  letter-spacing: .14em; text-transform: uppercase; color: var(--color-gold-light);
+}
+.footer-committee ul {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem 1.5rem;
+  margin: 0; padding: 0; list-style: none;
+}
+.footer-committee li { display: grid; gap: .1rem; min-width: 0; }
+.committee-role { font-size: .8rem; font-weight: 600; color: var(--color-gold-light); }
+.footer-committee strong { font: 700 1.05rem var(--font-display); color: var(--color-sandal); }
+.footer-committee a {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; width: fit-content;
+  color: var(--color-cream); text-decoration: none; font-variant-numeric: lining-nums tabular-nums;
+}
+.footer-committee a svg { color: var(--color-gold-light); }
+.footer-committee a:hover { color: var(--color-gold-light); text-decoration: underline; text-underline-offset: .25em; }
+@media (max-width: 680px) {
+  .footer-committee ul { grid-template-columns: 1fr; gap: .5rem; }
+  .footer-committee li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .75rem; }
+  .committee-role { grid-column: 1; }
+  .footer-committee strong { grid-column: 1; }
+  .footer-committee a { grid-column: 2; grid-row: 1 / span 2; }
+}
+
 /* --- responsive ----------------------------------------------------------- */
 
 /* --- Tamil ------------------------------------------------------------------ */

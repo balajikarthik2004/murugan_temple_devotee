@@ -231,6 +231,13 @@ function Visit() {
   </>
 }
 
+/** The temple's office bearers, as the Thaipusam 2027 notice lists them. */
+const committee = [
+  { role: 'Dharmakartha', name: 'S. Rathinam', phone: '98427 39489' },
+  { role: 'President', name: 'J. Jayakumar Reddy', phone: '98455 34150' },
+  { role: 'Treasurer', name: 'G. Seenivasan', phone: '94430 57629' },
+]
+
 function Footer() {
   const { t } = useLanguage()
   return <footer className="festival-footer" id="festival-guide">
@@ -243,6 +250,20 @@ function Footer() {
           <a href="#visit">{t("Plan your visit")}</a>
         </nav>
       </div>
+      <section className="footer-committee" aria-labelledby="committee-title">
+        <h2 id="committee-title">{t("Temple committee")}</h2>
+        <ul>
+          {committee.map(member => (
+            <li key={member.phone}>
+              <span className="committee-role">{t(member.role)}</span>
+              <strong>{t(member.name)}</strong>
+              <a href={'tel:+91' + member.phone.replace(/\s/g, '')} aria-label={t("Call") + ' ' + t(member.name) + ', ' + member.phone}>
+                <Phone size={14} aria-hidden="true" /><bdi>{member.phone}</bdi>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="footer-base">
         <small>© 2027 {t("Azhagan Murugan Temple")}</small>
         <a href="tel:+919789045678"><Phone size={14} aria-hidden="true" />{t("Temple office")} <bdi>+91 97890 45678</bdi></a>
