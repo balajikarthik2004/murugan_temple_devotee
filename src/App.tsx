@@ -6,6 +6,7 @@ import { Flourish } from './Art'
 import { byId, highlights, MAX_PEOPLE, programme } from './festival'
 import { Darshan } from './Darshan'
 import { Modal } from './Modal'
+import { MyTickets, useSavedTickets } from './MyTickets'
 import hero from './assets/hero-murugan.webp'
 import laptopHero from './assets/hero-murugan-wide.jpg'
 import visit from './assets/visit-hill.png'
@@ -46,6 +47,7 @@ function Header() {
   const { t, language, toggleLanguage } = useLanguage()
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
+  const saved = useSavedTickets()
   return <header className="site-header" onKeyDown={event => {
     if (event.key === 'Escape' && open) { setOpen(false); toggle.current?.focus() }
   }}>
@@ -61,6 +63,7 @@ function Header() {
       </div>
       <div id="nav-links" className={open ? 'header-links open' : 'header-links'}>
         {links.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{t(label)}</a>)}
+        {saved.length > 0 && <a href="#tickets" onClick={() => setOpen(false)}>{t("My tickets")} ({saved.length})</a>}
       </div>
       <div className="header-actions">
         <button type="button" className="language-switch" onClick={toggleLanguage}
@@ -291,6 +294,7 @@ export default function App() {
     if (route === 'book' && !ticket) location.replace('#programme')
   }, [route, ticket])
   const receipt = route === 'booking' && Boolean(rest[0])
+  const tickets = route === 'tickets'
 
   return <div id="top">
     <a className="skip" href="#programme">{t("Skip to darshan options")}</a>
@@ -303,8 +307,8 @@ export default function App() {
     </main>
     <Footer />
 
-    {(ticket || receipt) && <Modal labelledBy="booking-title" locked={locked} dismissOnBackdrop={receipt} onClose={close}>
-      {receipt
+    {(ticket || receipt || tickets) && <Modal labelledBy="booking-title" locked={locked} dismissOnBackdrop={receipt || tickets} onClose={close}>
+      {tickets ? <MyTickets onClose={close} /> : receipt
         ? <BookingReceipt key={rest[0]} id={rest[0]} onClose={close} onBusy={setLocked} />
         : ticket && <Booking key={fragment} ticket={ticket} initialPeople={initialPeople} initialSlot={route === 'book' ? rest[2] : undefined} onClose={close} onBusy={setLocked} />}
     </Modal>}

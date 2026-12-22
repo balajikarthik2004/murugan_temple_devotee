@@ -63,6 +63,88 @@ export function forgetHolder(reference: string): void {
   } catch {
     /* nothing to do */
   }
+  dropTicket(reference)
+}
+
+/**
+ * The person who last booked on this device, so the next booking (a second
+ * darshan, or one for a relative) starts with the mobile and name filled in.
+ * Same two fields, same device-only rule, as `TicketHolder` above.
+ */
+const BOOKER = 'amt.booker'
+
+export function rememberBooker(holder: TicketHolder): void {
+  try {
+    localStorage.setItem(BOOKER, JSON.stringify({
+      name: holder.name.trim().slice(0, 100),
+      phone: holder.phone.trim().slice(0, 20),
+    }))
+  } catch { /* storage is optional */ }
+}
+
+export function recallBooker(): TicketHolder | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(BOOKER) ?? 'null') as Partial<TicketHolder> | null
+    if (typeof value?.name !== 'string' || typeof value.phone !== 'string') return null
+    return { name: value.name, phone: value.phone }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * "My tickets": the bookings made or opened on this device, newest first.
+ *
+ * Only what the list needs to show — no name or phone; those stay under
+ * `KEY(reference)`. The receipt page keeps an entry up to date each time it
+ * reads the booking's status, and a cancelled booking drops out.
+ */
+export interface SavedTicket {
+  reference: string
+  ticketName: string
+  slot?: { label: string; time: string }
+  people: number
+  status: 'confirmed' | 'pending'
+  savedAt: number
+}
+
+const LIST = 'amt.tickets'
+/** Fired on window whenever the list changes, so open views can refresh. */
+export const TICKETS_CHANGED = 'amt:tickets'
+
+export function listTickets(): SavedTicket[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(LIST) ?? '[]')
+    return Array.isArray(value)
+      ? (value as SavedTicket[]).filter(item => typeof item?.reference === 'string').sort((a, b) => b.savedAt - a.savedAt)
+      : []
+  } catch {
+    return []
+  }
+}
+
+function writeTickets(list: SavedTicket[]): void {
+  try {
+    localStorage.setItem(LIST, JSON.stringify(list.slice(0, 30)))
+    window.dispatchEvent(new Event(TICKETS_CHANGED))
+  } catch { /* storage is optional */ }
+}
+
+export function saveTicket(entry: Omit<SavedTicket, 'savedAt'>): void {
+  const list = listTickets()
+  const before = list.find(item => item.reference === entry.reference)
+  if (before && before.status === entry.status && before.people === entry.people && JSON.stringify(before.slot) === JSON.stringify(entry.slot)) return
+  writeTickets([{ ...entry, savedAt: before?.savedAt ?? Date.now() }, ...list.filter(item => item.reference !== entry.reference)])
+}
+
+export function dropTicket(reference: string): void {
+  const list = listTickets()
+  if (list.some(item => item.reference === reference)) writeTickets(list.filter(item => item.reference !== reference))
+}
+
+/** A WhatsApp share link carrying a message, for sending the ticket to family. */
+export function whatsappLink(text: string): string {
+  return 'https://wa.me/?text=' + encodeURIComponent(text)
 }
 
 /**

@@ -58,6 +58,17 @@ export const priceFor = (ticket: Ticket, people: number) =>
   isFamilyTicket(ticket) ? ticket.price : ticket.price * people
 export const slotFor = (ticket: Ticket, id?: string) =>
   ticket.slots?.find(slot => slot.id === id) ?? ticket.slots?.[0]
+/**
+ * How a time slot reads: "Morning · 5:30 – 7:00 AM". In Tamil the time already
+ * names the part of the day ("காலை 5:30 – 7:00"), so a plain Morning/Evening
+ * label would only repeat it and is left out.
+ */
+export function slotText(slot: { label: string; time: string }, t: (text: string) => string): string {
+  const time = t(slot.time)
+  const repeats = (slot.label === 'Morning' || slot.label === 'Evening') && time !== slot.time
+  return repeats ? time : `${t(slot.label)} · ${time}`
+}
+
 /** The time slots inside one main slot. */
 export const slotsIn = (ticket: Ticket, session: string) =>
   ticket.slots?.filter(slot => slot.label === session) ?? []

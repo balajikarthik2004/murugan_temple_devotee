@@ -19,7 +19,7 @@
 }
 .darshan-eyebrow {
   font-family: var(--font-sans);
-  font-size: .74rem;
+  font-size: .78rem;
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -54,7 +54,7 @@
 }
 .timing-item span {
   display: block;
-  font-size: .72rem;
+  font-size: .8125rem;
   font-weight: 500;
   color: #6b584b;
   line-height: 1.2;
@@ -166,11 +166,11 @@
 .offer-subtitle {
   display: block;
   margin-top: .2rem;
-  font-size: .7rem;
+  font-size: .75rem;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: #a2741c;
+  color: #8a5a17;
 }
 .offer-tamil {
   display: block;
@@ -232,7 +232,7 @@
   border-radius: 999px;
   background: #fbe9c2;
   border: 1px solid #ecd093;
-  font-size: .68rem;
+  font-size: .78rem;
   font-weight: 700;
   letter-spacing: .04em;
   color: #7a4f0c;
@@ -288,12 +288,12 @@
 .slot-option:focus-visible { outline: 2px solid #820f2b; outline-offset: 2px; }
 .slot-option-text { display: grid; min-width: 0; }
 .slot-option-text b {
-  font-size: .78rem;
+  font-size: .875rem;
   font-weight: 700;
   color: #3a1c08;
 }
 .slot-option-text small {
-  font-size: .72rem;
+  font-size: .8125rem;
   color: #6b584b;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -364,7 +364,7 @@
   padding: .2rem .55rem;
   border-radius: 999px;
   background: #f3ece4;
-  font-size: .72rem;
+  font-size: .8125rem;
   font-weight: 600;
   color: #5b4840;
 }
@@ -373,7 +373,7 @@
   align-items: baseline;
   gap: .25rem;
   color: #6b6159;
-  font-size: .78rem;
+  font-size: .8125rem;
   font-weight: 500;
 }
 .offer-price b {
@@ -439,7 +439,10 @@
   background: linear-gradient(110deg, #fff4d8, #fffdf7);
 }
 .free-slot-heading { display: flex; align-items: center; gap: .6rem; color: #781a34; margin-bottom: .55rem; }
-.free-slot-heading span { font-size: .75rem; }
+.free-slot-heading span { display: block; font-size: .8125rem; line-height: 1.4; }
+/* A long range ("10:30 AM – 12:00 PM") breaks at the dash, never inside a time. */
+.slot-time-side { white-space: nowrap; }
+.summary-cta svg { flex: none; }
 .free-slot-heading h3 { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.2; }
 .free-slot-grid {
   display: grid; gap: .35rem;
@@ -458,9 +461,10 @@
 .free-slot:hover:not(:disabled) { border-color: #c59b43; transform: translateY(-1px); }
 .free-slot:focus-visible { outline: 2px solid #820f2b; outline-offset: 2px; }
 .slot-part + .slot-part { margin-top: .55rem; }
-.slot-part-name { display: flex; align-items: center; gap: .3rem; margin: 0 0 .3rem; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a5a17; }
+.slot-part-name { display: flex; align-items: center; gap: .3rem; margin: 0 0 .3rem; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a5a17; }
 .free-slot.is-plain { place-content: center; min-height: 2.4rem; text-align: center; }
-.free-slot-time { font-size: .72rem; font-weight: 700; line-height: 1.25; font-variant-numeric: lining-nums tabular-nums; }
+.free-slot-part { display: block; font-size: max(.82em, .75rem); font-weight: 600; color: #8a5a17; }
+.free-slot-time { font-size: .8125rem; font-weight: 700; line-height: 1.25; font-variant-numeric: lining-nums tabular-nums; }
 .free-slot-left { font-size: .66rem; font-weight: 600; color: #2f7a3a; }
 .free-slot-bar { display: block; height: 3px; margin-top: .15rem; border-radius: 99px; background: #efe3cc; overflow: hidden; }
 .free-slot-bar i { display: block; height: 100%; border-radius: inherit; background: #3f9a4f; transition: width .4s ease; }
@@ -473,19 +477,7 @@
 .free-slot.is-full { cursor: not-allowed; opacity: .55; background: #f4efe9; border-style: dashed; }
 .free-slot.is-full .free-slot-left { color: #8b2b22; }
 .free-slot.is-full .free-slot-bar i { background: #b9a99a; }
-html:lang(ta) .darshan-board :is(.offer-subtitle, .offer-badge, .offer-slot-tag, .summary-label) {
-  letter-spacing: normal;
-}
-html:lang(ta) .darshan-offer :is(.offer-includes li, .kavadi-notice, .slot-option-text b, .free-session-tabs b) {
-  line-height: 1.55;
-}
-html:lang(ta) .darshan-offer .offer-price b { font-size: 1.25rem; }
 html:lang(ta) .darshan-offer .offer-slot-pill { border-radius: 9px; box-shadow: none; }
-html:lang(ta) .darshan-board :is(.free-session-tabs small, .slot-option-text small, .free-slot-time, .offer-slot-time) {
-  font-family: system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.5;
-}
 @media (min-width: 961px) and (max-width: 1150px) {
   html:lang(ta) .darshan-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -516,7 +508,7 @@ html:lang(ta) .darshan-board :is(.free-session-tabs small, .slot-option-text sma
 }
 .summary-label {
   display: block;
-  font-size: .76rem;
+  font-size: .8125rem;
   font-weight: 600;
   color: #6b5a52;
 }
@@ -596,8 +588,9 @@ html:lang(ta) .darshan-board :is(.free-session-tabs small, .slot-option-text sma
 .summary-cta:hover {
   background: #690b22;
 }
-.summary-cta.is-waiting { background: #b9a5a0; box-shadow: none; cursor: not-allowed; }
-.summary-cta.is-waiting .summary-cta-price { color: #ffffff; }
+/* Waiting for a time slot: calm, but still easy to read in sunlight. */
+.summary-cta.is-waiting { background: #efe5d8; color: #5a3d33; box-shadow: inset 0 0 0 1px #d9c4a8; cursor: not-allowed; }
+.summary-cta.is-waiting .summary-cta-price { color: #5a3d33; }
 .summary-cta:active {
   transform: translateY(1px);
 }
@@ -667,7 +660,7 @@ html:lang(ta) .darshan-board :is(.free-session-tabs small, .slot-option-text sma
 }
 .support-label {
   display: block;
-  font-size: .72rem;
+  font-size: .8125rem;
   color: #7c6f67;
   line-height: 1.2;
 }
@@ -749,4 +742,95 @@ a.support-value:hover {
   .summary-cta {
     width: 100%;
   }
+}
+
+/* ===========================================================================
+   Phone: choose in one place, continue from the thumb
+   - Only the chosen card opens; the others fold to name and price.
+   - Time slots open inside that card, not below every card.
+   - The devotee count and Continue stay pinned to the bottom while choosing.
+   =========================================================================== */
+
+.my-tickets-pill {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1rem;
+  border-radius: 999px; background: #fff3d6; box-shadow: 0 0 0 1px #e8c98b;
+  font-weight: 700; font-size: .95rem; color: #7b1429; text-decoration: none;
+}
+.my-tickets-pill:hover { background: #ffeec7; }
+.offer-more { display: none; }
+.darshan-offer .free-slots { position: relative; z-index: 2; cursor: default; }
+
+@media (max-width: 680px) {
+  .darshan-eyebrow { font-size: .8rem; }
+  .darshan-header { margin-bottom: .9rem; }
+  .my-tickets-pill { width: 100%; justify-content: center; }
+
+  /* Folded cards: a tap target, not a wall of text. */
+  .darshan-offer:not(.is-selected) .darshan-details { display: none; }
+  .darshan-offer:not(.is-selected) { box-shadow: 0 2px 8px rgba(45, 22, 10, 0.05); }
+  .darshan-offer:hover { transform: none; }
+  .offer-more {
+    display: inline-flex; align-items: center; gap: .2rem; margin-left: auto;
+    font-size: .88rem; font-weight: 700; color: #7b1429;
+  }
+  .offer-name { font-size: 1.12rem; }
+  .offer-subtitle { font-size: .78rem; }
+  .offer-price { font-size: .88rem; }
+  .offer-price b { font-size: 1.3rem; }
+  .offer-cap { font-size: .8rem; padding: .25rem .6rem; }
+  .offer-radio-dot { width: 22px; height: 22px; }
+  .offer-badge { font-size: .8rem; }
+  .offer-includes li, .kavadi-notice { font-size: .95rem; }
+
+  /* Main slots and time slots: big enough for a thumb, readable in sun.
+     Main slots stack as full-width rows, so a long name and its hours each
+     keep one line instead of wrapping inside half a card. */
+  .offer-slot-choice { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .slot-option { min-height: 56px; padding: .55rem .85rem; gap: .65rem; }
+  .slot-option svg:first-child { width: 18px; height: 18px; }
+  .slot-option-text b { font-size: .95rem; }
+  .slot-option-text small { font-size: .88rem; }
+  .darshan-offer .free-slots { margin: .7rem 0 0; padding: .75rem; }
+  .free-slot-heading span { font-size: .88rem; }
+  .slot-part-name { font-size: .85rem; }
+  .free-slot-grid { gap: .5rem; }
+  .free-slot { min-height: 56px; padding: .5rem .6rem; gap: .2rem; }
+  .free-slot-time { font-size: .95rem; }
+  .free-slot-left { font-size: .82rem; }
+  .free-slot-bar { height: 4px; }
+
+  /* The bar that follows the thumb. It is sticky inside the board, so it
+     appears while choosing and settles at the board's foot after it. */
+  .darshan-summary-bar {
+    position: sticky; bottom: 0; z-index: 6;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+    gap: .55rem .8rem;
+    margin: .75rem -.6rem -.6rem;
+    padding: .65rem .8rem max(.7rem, env(safe-area-inset-bottom));
+    border-radius: 18px 18px 14px 14px;
+    border-top: 1px solid #eadcc3;
+    box-shadow: 0 -10px 26px rgba(45, 22, 10, 0.13);
+  }
+  .summary-selection {
+    grid-column: 1 / -1; order: -1;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45rem;
+    padding: 0; border: 0; margin: 0;
+  }
+  .summary-selection .summary-label { display: none; }
+  .summary-value { margin: 0; font-size: 1rem; }
+  .summary-meta { margin: 0; font-size: .88rem; }
+  .summary-devotees { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: .15rem; }
+  .summary-label { font-size: .82rem; }
+  .summary-hint { display: none; }
+  .devotee-stepper { gap: .3rem; }
+  .devotee-stepper button { width: 46px; height: 46px; min-height: 46px; min-width: 46px; }
+  .devotee-count { min-width: 2ch; font-size: 1.2rem; }
+  .summary-cta {
+    width: auto; min-height: 54px; padding: .6rem 1rem; gap: .55rem;
+    border-radius: 14px; font-size: 1.02rem; font-weight: 700;
+  }
+  .summary-cta.is-waiting { background: #efe5d8; }
+  html:lang(ta) .summary-cta { white-space: normal; text-align: center; line-height: 1.25; font-size: .92rem; padding-inline: .75rem; gap: .4rem; }
+  html:lang(ta) .summary-cta-sep { display: none; }
+  .support-note, .support-value { font-size: .95rem; }
 }
