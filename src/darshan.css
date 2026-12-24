@@ -93,6 +93,8 @@
   border: 0;
   min-width: 0;
 }
+/* A day with two tickets (New Year Puja) gives each card half the row. */
+.darshan-offers.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* --- offer cards -------------------------------------------------------- */
 
@@ -702,7 +704,7 @@ a.support-value:hover {
 }
 
 @media (max-width: 680px) {
-  .darshan-offers { grid-template-columns: 1fr; gap: .6rem; }
+  .darshan-offers, .darshan-offers.is-pair { grid-template-columns: 1fr; gap: .6rem; }
   .darshan-offer { --offer-padding: .65rem; }
   .darshan-offer .offer-card-head, .darshan-offer.is-selected .offer-card-head { padding: 0; gap: .3rem; }
   .offer-head-icon { display: none; }

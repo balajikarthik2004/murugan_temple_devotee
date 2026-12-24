@@ -219,10 +219,11 @@ const A6 = { width: 397, height: 559 }
  * instead, carrying the page's stylesheets with it.
  *
  * It also decides the file name. Browsers title a "Save as PDF" after the
- * document, so the devotee gets `Thaipusam-2027-ticket-….pdf` rather than the
+ * document, so the devotee gets `Thaipusam-2027-ticket-….pdf` (or the New Year
+ * Puja's `NewYear-2027-…`) rather than the
  * name of the web page.
  */
-export function printTicket(ticket: HTMLElement, reference: string): void {
+export function printTicket(ticket: HTMLElement, reference: string, prefix = 'Thaipusam-2027'): void {
   const styles = Array.from(
     document.querySelectorAll<HTMLElement>('link[rel="stylesheet"], style')
   )
@@ -233,7 +234,7 @@ export function printTicket(ticket: HTMLElement, reference: string): void {
     )
     .join('')
 
-  const title = `Thaipusam-2027-ticket-${reference.slice(0, 8)}`
+  const title = `${prefix}-ticket-${reference.slice(0, 8)}`
   const frame = document.createElement('iframe')
   frame.setAttribute('aria-hidden', 'true')
   frame.setAttribute('tabindex', '-1')
@@ -280,7 +281,7 @@ export function printTicket(ticket: HTMLElement, reference: string): void {
  * Returns false when the picture cannot be had (the service is down, or the
  * booking is not confirmed), so the caller can fall back to `printTicket`.
  */
-export async function downloadTicket(reference: string): Promise<boolean> {
+export async function downloadTicket(reference: string, prefix = 'Thaipusam-2027'): Promise<boolean> {
   const response = await fetch(`/api/bookings/${encodeURIComponent(reference)}/ticket.png`, {
     cache: 'no-store'
   })
@@ -301,7 +302,7 @@ export async function downloadTicket(reference: string): Promise<boolean> {
   const jpeg = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92))
   if (!jpeg) return false
 
-  const name = `Thaipusam-2027-ticket-${reference.slice(0, 8)}`
+  const name = `${prefix}-ticket-${reference.slice(0, 8)}`
   const pdf = jpegPdf(new Uint8Array(await jpeg.arrayBuffer()), canvas.width, canvas.height, name)
   const url = URL.createObjectURL(pdf)
   const link = document.createElement('a')

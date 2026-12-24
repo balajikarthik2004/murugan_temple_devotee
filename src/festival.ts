@@ -13,12 +13,96 @@ export const festivalCalendarUrl = 'https://calendar.google.com/calendar/render?
   details: 'Temple hours (IST): 4:00 AM to 1:30 PM and 3:30 PM to 9:00 PM.',
 }).toString()
 
+/** The two days the temple takes bookings for. Each has its own page and its own tickets. */
+export type EventId = 'thaipusam' | 'new-year'
+
+export type FestivalEvent = {
+  id: EventId
+  /** Where the event's page lives. Hash routes (#book/…, #booking/…) work on either. */
+  path: string
+  /** "Thaipusam", shown before the year in the hero. */
+  title: string
+  year: string
+  /** The Tamil line above the hero title. */
+  tamil: string
+  lead: string
+  /** ISO date for <time dateTime>. */
+  iso: string
+  /** "Friday, 22 January 2027" */
+  longDate: string
+  /** "Fri, 22 January 2027" */
+  mediumDate: string
+  /** "22 January 2027" */
+  date: string
+  /** "22 Jan" */
+  shortDate: string
+  /** "Thaipusam · 22 January 2027", over the booking popup. */
+  note: string
+  /** The page title in English and Tamil. */
+  documentTitle: string
+  documentTitleTa: string
+  /** "Thaipusam 2027": the day's name on tickets and payment. */
+  name: string
+  /** The booking popup's heading. */
+  bookTitle: string
+  /** Saved ticket files are named after this: `Thaipusam-2027-ticket-….pdf`. */
+  filePrefix: string
+}
+
+export const EVENTS: Record<EventId, FestivalEvent> = {
+  thaipusam: {
+    id: 'thaipusam',
+    path: '/',
+    title: 'Thaipusam',
+    year: '2027',
+    tamil: 'தைப்பூசத் திருவிழா',
+    lead: "Seek Murugan's blessings on his most sacred day. Book a timed darshan at Azhagan Murugan Temple and skip the festival queue.",
+    iso: '2027-01-22',
+    longDate: 'Friday, 22 January 2027',
+    mediumDate: 'Fri, 22 January 2027',
+    date: '22 January 2027',
+    shortDate: '22 Jan',
+    note: 'Thaipusam · 22 January 2027',
+    documentTitle: 'Thaipusam 2027 | Azhagan Murugan Temple',
+    documentTitleTa: 'தைப்பூசம் 2027 | அழகன் முருகன் கோயில்',
+    name: 'Thaipusam 2027',
+    bookTitle: 'Book your Thaipusam darshan',
+    filePrefix: 'Thaipusam-2027',
+  },
+  'new-year': {
+    id: 'new-year',
+    path: '/new-year',
+    title: 'New Year Puja',
+    year: '2027',
+    tamil: 'புத்தாண்டு சிறப்பு பூஜை',
+    lead: "Begin the new year with Murugan's blessings. Book a timed darshan for the New Year Puja at Azhagan Murugan Temple and skip the queue.",
+    iso: '2027-01-01',
+    longDate: 'Friday, 1 January 2027',
+    mediumDate: 'Fri, 1 January 2027',
+    date: '1 January 2027',
+    shortDate: '1 Jan',
+    note: 'New Year Puja · 1 January 2027',
+    documentTitle: 'New Year Puja 2027 | Azhagan Murugan Temple',
+    documentTitleTa: 'புத்தாண்டு பூஜை 2027 | அழகன் முருகன் கோயில்',
+    name: 'New Year Puja 2027',
+    bookTitle: 'Book your New Year darshan',
+    filePrefix: 'NewYear-2027',
+  },
+}
+
+/** The page being shown: /new-year is the New Year Puja, everything else Thaipusam. */
+export function currentEvent(): EventId {
+  return typeof location !== 'undefined' && /^\/new-year\/?$/.test(location.pathname) ? 'new-year' : 'thaipusam'
+}
+
 export type Slot = { id: string; label: string; time: string }
 /** A main slot shown on a card; its time slots are the ones whose `label` matches. */
 export type Session = { label: string; time: string }
 
 export type Ticket = {
   id: string
+  /** Which day this ticket is for, and so which page sells it. */
+  event: EventId
   name: string
   price: number
   subtitle?: string
@@ -47,6 +131,16 @@ export type Ticket = {
  */
 export const bookings = catalogue as unknown as Ticket[]
 export const byId = (id: string) => bookings.find(ticket => ticket.id === id)
+/** The tickets one page sells. */
+export const ticketsFor = (event: EventId) => bookings.filter(ticket => ticket.event === event)
+/** The day a ticket is for. Unknown tickets (from an older catalogue) are Thaipusam's. */
+export const eventOf = (ticket?: { event?: EventId } | null): FestivalEvent => EVENTS[ticket?.event ?? 'thaipusam'] ?? EVENTS.thaipusam
+/**
+ * The day's ticket cards: "#programme" on its own page, which only closes the
+ * popup, and "/new-year#programme" from the other page, which loads it.
+ */
+export const programmeHref = (event: FestivalEvent) =>
+  currentEvent() === event.id ? '#programme' : event.path + '#programme'
 
 /** One booking covers at most this many devotees; the API enforces the same. */
 export const MAX_PEOPLE = 20
@@ -73,8 +167,8 @@ export function slotText(slot: { label: string; time: string }, t: (text: string
 export const slotsIn = (ticket: Ticket, session: string) =>
   ticket.slots?.filter(slot => slot.label === session) ?? []
 
-/** The booking most devotees take — flagged in the booking popup. */
-export const RECOMMENDED = 'brahma'
+/** The booking most devotees take on each day — flagged on the phone's ticket cards. */
+export const RECOMMENDED: Record<EventId, string> = { thaipusam: 'brahma', 'new-year': 'ny-special' }
 
 export const highlights = [
   { name: 'Kavadi Dance', tamil: 'காவடி ஆட்டம்', time: '7 AM – 12 PM', image: kavadiDance, alt: 'A dancer balances a flower-decked kavadi on his shoulder' },

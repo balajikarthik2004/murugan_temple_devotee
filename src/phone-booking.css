@@ -8,8 +8,8 @@
    homam saffron, Murugan's peacock teal and leaf green. */
 .m-ticket, .m-step { --accent: #6b1030; --accent-2: #a1284c; --accent-soft: #fcf0f2; --accent-line: #f0cdd6; --accent-ink: #7b1429; }
 .m-ticket--homam, .m-step--homam { --accent: #9c3a0a; --accent-2: #db7a22; --accent-soft: #fff4e8; --accent-line: #f5d5b3; --accent-ink: #933708; }
-.m-ticket--special, .m-step--special { --accent: #0d5560; --accent-2: #1d8a8f; --accent-soft: #ebf6f6; --accent-line: #bfe0e0; --accent-ink: #0d5560; }
-.m-ticket--free, .m-step--free { --accent: #25602f; --accent-2: #3f9149; --accent-soft: #eef7ef; --accent-line: #c8e4cb; --accent-ink: #25602f; }
+.m-ticket--special, .m-step--special, .m-ticket--ny-special, .m-step--ny-special { --accent: #0d5560; --accent-2: #1d8a8f; --accent-soft: #ebf6f6; --accent-line: #bfe0e0; --accent-ink: #0d5560; }
+.m-ticket--free, .m-step--free, .m-ticket--ny-free, .m-step--ny-free { --accent: #25602f; --accent-2: #3f9149; --accent-soft: #eef7ef; --accent-line: #c8e4cb; --accent-ink: #25602f; }
 
 .m-intro {
   margin: 0 0 .6rem;

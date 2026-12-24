@@ -126,7 +126,7 @@ export function MyTickets({ onClose }: { onClose: () => void }) {
   const { t } = useLanguage()
   const list = useSavedTickets()
   return <>
-    <Head title={t("My tickets")} note={t("Thaipusam · 22 January 2027")} onClose={onClose} />
+    <Head title={t("My tickets")} note={t("Bookings made on this phone")} onClose={onClose} />
     <div className="booking-body receipt-body">
       <div className="my-tickets">
         {list.length === 0

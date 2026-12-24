@@ -1,5 +1,6 @@
 ﻿import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import tamil from './tamil.json'
+import { currentEvent, EVENTS } from './festival'
 
 type Language = 'en' | 'ta'
 const messages: Record<string, string> = tamil
@@ -16,7 +17,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   })
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = language === 'ta' ? 'தைப்பூசம் 2027 | அழகன் முருகன் கோயில்' : 'Thaipusam 2027 | Azhagan Murugan Temple'
+    const event = EVENTS[currentEvent()]
+    document.title = language === 'ta' ? event.documentTitleTa : event.documentTitle
     try { localStorage.setItem('devotee.language', language) } catch { /* Storage is optional. */ }
   }, [language])
   const t = (text: string) => language === 'ta' ? messages[text] ?? text : text

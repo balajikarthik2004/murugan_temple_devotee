@@ -6,12 +6,12 @@ import {
 } from 'lucide-react'
 import { useLanguage } from './Language'
 import type { Availability } from './availability'
-import { bookings, isFamilyTicket, maxPeopleFor, RECOMMENDED, slotsIn, slotText, type Slot, type Ticket } from './festival'
+import { eventOf, isFamilyTicket, maxPeopleFor, RECOMMENDED, slotsIn, slotText, ticketsFor, type EventId, type Slot, type Ticket } from './festival'
 import { cardTime, isEvening, Ranges, slotIcon, SlotTime } from './slotTime'
 import './phone-booking.css'
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
-const ICON: Record<string, LucideIcon> = { brahma: Sunrise, homam: Flame, special: Sparkles, free: HandHeart }
+const ICON: Record<string, LucideIcon> = { brahma: Sunrise, homam: Flame, special: Sparkles, free: HandHeart, 'ny-special': Sparkles, 'ny-free': HandHeart }
 
 /** The history entry of the time-slot page carries this, so the phone's Back button closes it. */
 type StepState = { darshanStep?: string } | null
@@ -23,7 +23,8 @@ const stepIn = (state: unknown) => (state as StepState)?.darshanStep ?? null
  *   2. tapping one opens a page of its time slots;
  *   3. Continue opens the booking form (the same popup the desktop uses).
  */
-export function PhoneBooking({ left }: { left: Availability | null }) {
+export function PhoneBooking({ event, left }: { event: EventId; left: Availability | null }) {
+  const bookings = ticketsFor(event)
   const { t, language } = useLanguage()
   const [openId, setOpenId] = useState<string | null>(() => stepIn(history.state))
   const [slots, setSlots] = useState<Record<string, string>>({})
@@ -58,7 +59,7 @@ export function PhoneBooking({ left }: { left: Availability | null }) {
     <>
       <p className="m-intro">{t("Choose your ticket type")}</p>
       <ul className="m-tickets">
-        {bookings.map(item => <TicketCard key={item.id} ticket={item} onOpen={() => open(item)} />)}
+        {bookings.map(item => <TicketCard key={item.id} ticket={item} featured={item.id === RECOMMENDED[event]} onOpen={() => open(item)} />)}
       </ul>
       {ticket && createPortal(
         <SlotPage
@@ -72,7 +73,7 @@ export function PhoneBooking({ left }: { left: Availability | null }) {
 }
 
 /** Step 1: one darshan, everything it includes, and a single clear way in. */
-function TicketCard({ ticket, onOpen }: { ticket: Ticket; onOpen: () => void }) {
+function TicketCard({ ticket, featured, onOpen }: { ticket: Ticket; featured: boolean; onOpen: () => void }) {
   const { t, language } = useLanguage()
   const Icon = ICON[ticket.id] ?? Flower2
   const free = ticket.price === 0
@@ -86,11 +87,11 @@ function TicketCard({ ticket, onOpen }: { ticket: Ticket; onOpen: () => void }) 
     : t("Up to {count} per booking").replace('{count}', String(max))
 
   return (
-    <li className={'m-ticket m-ticket--' + ticket.id + (ticket.id === RECOMMENDED ? ' is-featured' : '')}>
+    <li className={'m-ticket m-ticket--' + ticket.id + (featured ? ' is-featured' : '')}>
       <div className="m-ticket-top">
         <span className="m-ticket-icon" aria-hidden="true"><Icon size={22} strokeWidth={1.9} /></span>
         <div className="m-ticket-titles">
-          {ticket.id === RECOMMENDED && <span className="m-pill"><Star size={11} aria-hidden="true" />{t("Recommended")}</span>}
+          {featured && <span className="m-pill"><Star size={11} aria-hidden="true" />{t("Recommended")}</span>}
           <h3 id={titleId}>{t(ticket.name)}</h3>
           {language !== 'ta' && ticket.tamil && ticket.id !== 'homam' && <span className="m-ticket-tamil" lang="ta">{ticket.tamil}</span>}
         </div>
@@ -205,7 +206,7 @@ function SlotPage({ ticket, left, language, t, onBack, slotId, onSlot }: {
       <div className="m-step-body">
         <div className="m-step-date">
           <CalendarDays size={18} aria-hidden="true" />
-          <span>{t("Thaipusam · 22 January 2027")}</span>
+          <span>{t(eventOf(ticket).note)}</span>
           <b>{ticket.price === 0 ? t('Free') : currency.format(ticket.price) + ' / ' + t(family ? 'Ticket' : 'Person')}</b>
         </div>
 
