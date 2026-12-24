@@ -57,8 +57,43 @@ export function Modal({ labelledBy, onClose, locked = false, dismissOnBackdrop, 
       }
     }
 
+    // A phone keyboard shrinks only the visual viewport: a fixed, full-height
+    // sheet would carry on underneath it, hiding the field being typed in and the
+    // Pay bar. Keep the sheet to the part of the screen that is visible, and the
+    // focused field in the middle of it (CSS reads the two variables on phones).
+    const viewport = window.visualViewport
+    const backdrop = node.parentElement
+    const typing = () => {
+      const active = document.activeElement as HTMLElement | null
+      return active && node.contains(active) && active.matches('input, textarea, select') ? active : null
+    }
+    let frame = 0
+    const fit = () => {
+      if (!viewport || !backdrop) return
+      backdrop.style.setProperty('--visible-height', viewport.height + 'px')
+      backdrop.style.setProperty('--visible-top', viewport.offsetTop + 'px')
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => typing()?.scrollIntoView({ block: 'center' }))
+    }
+    // The keyboard is still opening when focus lands; the resize above usually
+    // follows, and this catches a browser that resizes before focusing.
+    let settle = 0
+    const onFocus = () => {
+      clearTimeout(settle)
+      settle = window.setTimeout(() => typing()?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350)
+    }
+    fit()
+    viewport?.addEventListener('resize', fit)
+    viewport?.addEventListener('scroll', fit)
+    node.addEventListener('focusin', onFocus)
+
     document.addEventListener('keydown', onKey, true)
     return () => {
+      viewport?.removeEventListener('resize', fit)
+      viewport?.removeEventListener('scroll', fit)
+      node.removeEventListener('focusin', onFocus)
+      cancelAnimationFrame(frame)
+      clearTimeout(settle)
       document.removeEventListener('keydown', onKey, true)
       body.style.overflow = overflow
       body.style.paddingRight = padding
