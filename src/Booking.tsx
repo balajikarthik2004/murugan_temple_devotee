@@ -5,10 +5,12 @@ import {
   Minus, Pencil, Plus, RefreshCw, ShieldCheck, Smartphone, SunMedium, Ticket, UsersRound, X,
 } from 'lucide-react'
 import {
-  byId, isFamilyTicket, maxPeopleFor, priceFor, slotFor, slotText, type Ticket as Item,
+  byId, currentEvent, eventOf, EVENTS, isFamilyTicket, maxPeopleFor, priceFor, programmeHref, slotFor, slotText,
+  type FestivalEvent, type Ticket as Item,
 } from './festival'
 import bookingVel from './assets/booking-vel.webp'
 import ticketHeader from './assets/ticket-header.png'
+import newYearTicketHeader from './assets/ticket-header-new-year.png'
 import { useAvailability } from './availability'
 import { indianMobile } from './phone'
 import { pay, type Payer } from './razorpay'
@@ -53,6 +55,16 @@ async function readReceipt(response: Response): Promise<Receipt> {
   return data as Receipt
 }
 
+/**
+ * Back to the ticket cards of the day this booking is for. On that day's page
+ * this only changes the fragment, which closes the popup; from the other page
+ * it loads the right one.
+ */
+function backToProgramme(event: FestivalEvent) {
+  if (currentEvent() === event.id) location.hash = 'programme'
+  else location.assign(programmeHref(event))
+}
+
 /** Shared chrome so the popup looks identical on the booking form and the receipt. */
 export function Head({ title, note, onClose, locked, children }: {
   title: string; note: string; onClose: () => void; locked?: boolean; children?: ReactNode
@@ -91,6 +103,7 @@ let checkoutIntent: { reference: string; payer: Payer } | undefined
  */
 export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBusy }: { ticket: Item; initialPeople?: number; initialSlot?: string } & Shared) {
   const { t } = useLanguage()
+  const event = eventOf(ticket)
   const maxPeople = maxPeopleFor(ticket)
   const family = isFamilyTicket(ticket)
   const slot = slotFor(ticket, initialSlot)
@@ -173,7 +186,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
   const showNameProblem = touched.name && !!nameProblem
 
   return <>
-    <Head title={t("Book your Thaipusam darshan")} note={t("Friday, 22 January 2027")} onClose={onClose} locked={busy} />
+    <Head title={t(event.bookTitle)} note={t(event.longDate)} onClose={onClose} locked={busy} />
 
     <form className="booking-form" onSubmit={submit} noValidate>
       <div className="booking-body">
@@ -184,12 +197,12 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
             <span className="choice-text">
               <b>{t(ticket.name)}</b>
               <small>
-                <span className="choice-when"><CalendarDays size={13} aria-hidden="true" />{t("22 Jan")}</span>
+                <span className="choice-when"><CalendarDays size={13} aria-hidden="true" />{t(event.shortDate)}</span>
                 <span className="choice-when"><Clock3 size={13} aria-hidden="true" />{slot ? slotText(slot, t) : t(ticket.time ?? '')}</span>
               </small>
             </span>
-            <a className="choice-change" href="#programme" aria-disabled={busy || undefined}
-              onClick={event => { if (busy) event.preventDefault() }}>
+            <a className="choice-change" href={programmeHref(event)} aria-disabled={busy || undefined}
+              onClick={click => { if (busy) click.preventDefault() }}>
               <Pencil size={14} aria-hidden="true" />{t("Change")}
             </a>
           </div>
@@ -243,7 +256,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
           <p className="summary-kicker"><Ticket size={14} aria-hidden="true" />{t("Your booking")}</p>
           <h3>{t(label(ticket))}</h3>
           <ul className="summary-facts">
-            <li><CalendarDays size={13} aria-hidden="true" />{t("Fri, 22 January 2027")}</li>
+            <li><CalendarDays size={13} aria-hidden="true" />{t(event.mediumDate)}</li>
             {slot
               ? <li><Clock3 size={13} aria-hidden="true" />{slotText(slot, t)}</li>
               : ticket.time && <li><Clock3 size={13} aria-hidden="true" />{t(ticket.time)} {t("IST")}</li>}
@@ -311,10 +324,12 @@ function TicketCard({
   ref?: React.Ref<HTMLElement>
 }) {
   const { t } = useLanguage()
+  const event = eventOf(item)
   return (
-    <section className="ticket-card" ref={ref} aria-label={t("Your Thaipusam ticket")}>
-      <img className="ticket-print-header" src={ticketHeader}
-        alt={t(VENUE.temple) + ' · ' + t("Thaipusam 2027") + ' · ' + t("Booking confirmed")} />
+    <section className="ticket-card" ref={ref} aria-label={t("Your ticket") + ' · ' + t(event.name)}>
+      <img className="ticket-print-header"
+        src={event.id === 'new-year' ? newYearTicketHeader : ticketHeader}
+        alt={t(VENUE.temple) + ' · ' + t(event.name) + ' · ' + t("Booking confirmed")} />
 
       <div className="ticket-body">
         <div className="ticket-main">
@@ -330,7 +345,7 @@ function TicketCard({
             )}
             <div>
               <dt>{t("Date")}</dt>
-              <dd>{t("Friday, 22 January 2027")}</dd>
+              <dd>{t(event.longDate)}</dd>
             </div>
             {receipt.slot ? (
               <div>
@@ -422,6 +437,8 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
   const recheck = useCallback(() => setRefresh(value => value + 1), [])
   const heading = useRef<HTMLHeadingElement>(null)
   const item = receipt && byId(receipt.ticket)
+  // Until the booking is read, the page it was opened on is the best guess.
+  const event = item ? eventOf(item) : EVENTS[currentEvent()]
 
   useEffect(() => {
     const controller = new AbortController()
@@ -456,7 +473,7 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
       // A later "Pay now" on this device still knows the name and mobile from the booking.
       const who = payer ?? { name: holder?.name, mobile: indianMobile(holder?.phone ?? '') ?? undefined }
       setPayingFrom(who.mobile ?? '')
-      const payment = await pay(receipt.order, receipt.total, item?.name || 'Thaipusam ticket', who,
+      const payment = await pay(receipt.order, receipt.total, item?.name || eventOf(item).name + ' ticket', who,
         close => { closeCheckout.current = close })
       if (payment) {
         setReceipt(await readReceipt(await fetch('/api/bookings/' + encodeURIComponent(id) + '/verify', {
@@ -535,9 +552,9 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
   const saveTicketFile = async () => {
     if (!receipt || saving) return
     setSaving(true)
-    const saved = await downloadTicket(receipt.reference).catch(() => false)
+    const saved = await downloadTicket(receipt.reference, event.filePrefix).catch(() => false)
     setSaving(false)
-    if (!saved && ticketRef.current) printTicket(ticketRef.current, receipt.reference)
+    if (!saved && ticketRef.current) printTicket(ticketRef.current, receipt.reference, event.filePrefix)
   }
 
   const state = receipt ? STATUS[receipt.status] : null
@@ -548,7 +565,7 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
   const whatsappTo = payingFrom || indianMobile(holder?.phone ?? '') || ''
 
   return <>
-    <Head title={t("Your booking")} note={t("Thaipusam · 22 January 2027")} onClose={onClose} locked={paying} />
+    <Head title={t("Your booking")} note={t(event.note)} onClose={onClose} locked={paying} />
     <div className="booking-body receipt-body">
       <div className="receipt" aria-live="polite">
         <div className="receipt-overview">
@@ -597,7 +614,7 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
                 ? <div><dt>{t("Entry")}</dt><dd>{slotText(receipt.slot, t)}</dd></div>
                 : item?.time && <div><dt>{t("Entry")}</dt><dd>{t(item.time)} {t("IST")}</dd></div>}
               <div><dt>{t("Devotees")}</dt><dd>{receipt.people}</dd></div>
-              <div><dt>{t("Date")}</dt><dd>{t("22 January 2027")}</dd></div>
+              <div><dt>{t("Date")}</dt><dd>{t(event.date)}</dd></div>
               {receipt.donation > 0 && <div><dt>{t("Donation")}</dt><dd>{money(receipt.donation)}</dd></div>}
               <div className="summary-total"><dt>{t("Total")}</dt><dd>{money(receipt.total)}</dd></div>
             </dl>}
@@ -611,7 +628,7 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
               {confirmed && <button type="button" className="button wine" onClick={saveTicketFile} disabled={saving}>
                 <Download size={18} aria-hidden="true" />{t(saving ? "Preparing ticket…" : "Download ticket")}
               </button>}
-              {receipt.status === 'cancelled' && <a className="button wine" href="#programme">{t("Start a new booking")} <ChevronRight size={18} aria-hidden="true" /></a>}
+              {receipt.status === 'cancelled' && <a className="button wine" href={programmeHref(event)}>{t("Start a new booking")} <ChevronRight size={18} aria-hidden="true" /></a>}
             </div>
           )}
 
@@ -621,7 +638,7 @@ export function BookingReceipt({ id, onClose, onBusy }: { id: string } & Shared)
             {confirmed && <button type="button" className="ghost-button" onClick={copy}>
               {copied ? <><Check size={15} aria-hidden="true" />{t("Reference copied")}</> : <><Copy size={15} aria-hidden="true" />{t("Copy reference")}</>}
             </button>}
-            <button type="button" className="ghost-button" onClick={() => { location.hash = 'programme' }} disabled={paying}>{t("Back to booking")}</button>
+            <button type="button" className="ghost-button" onClick={() => backToProgramme(event)} disabled={paying}>{t("Back to booking")}</button>
           </div>
         </div>
       </div>

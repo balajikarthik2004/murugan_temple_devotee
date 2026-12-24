@@ -6,7 +6,8 @@
   "rewrites": [
     { "source": "/api/bookings", "destination": "/api/proxy?route=" },
     { "source": "/api/bookings/:route*", "destination": "/api/proxy?route=:route*" },
-    { "source": "/booking/:reference", "destination": "/index.html" }
+    { "source": "/booking/:reference", "destination": "/index.html" },
+    { "source": "/new-year", "destination": "/index.html" }
   ],
   "headers": [
     {

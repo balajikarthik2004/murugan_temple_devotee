@@ -65,7 +65,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return
 
   if (request.mode === 'navigate') {
-    // Every page of the site is index.html plus a #fragment.
+    // Every page of the site is index.html plus a #fragment; /new-year is the same file.
     event.respondWith(networkFirst(request, '/'))
   } else if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')) {
     event.respondWith(cacheFirst(request))

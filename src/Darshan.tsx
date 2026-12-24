@@ -5,7 +5,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useAvailability, type Availability } from './availability'
-import { bookings, isFamilyTicket, maxPeopleFor, priceFor, slotsIn, slotText, type Slot, type Ticket } from './festival'
+import { EVENTS, isFamilyTicket, maxPeopleFor, priceFor, slotsIn, slotText, ticketsFor, type EventId, type Slot, type Ticket } from './festival'
 import { useSavedTickets } from './MyTickets'
 import { PhoneBooking } from './PhoneBooking'
 import { cardTime, isEvening, Ranges, slotIcon, SlotTime } from './slotTime'
@@ -13,7 +13,7 @@ import './darshan.css'
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
-const ICON: Record<string, LucideIcon> = { brahma: Sunrise, homam: Flame, special: Sparkles, free: HandHeart }
+const ICON: Record<string, LucideIcon> = { brahma: Sunrise, homam: Flame, special: Sparkles, free: HandHeart, 'ny-special': Sparkles, 'ny-free': HandHeart }
 const BADGE: Record<string, string> = { brahma: 'Family ticket', homam: 'Includes Special Darshan' }
 
 function renderTimeSlots(time: string, t: (s: string) => string, language: string) {
@@ -123,10 +123,19 @@ function revealPanel(ticketId?: string) {
   }, 60)
 }
 
-export function Darshan() {
+/** The second figure in the heading's timings pill: the day's main ritual, or closing time. */
+const HIGHLIGHT: Record<EventId, { label: string; time: string }> = {
+  thaipusam: { label: 'Maha Abhishekam', time: '12:30 PM' },
+  'new-year': { label: 'Nadai saathuthal', time: '9:00 PM' },
+}
+
+export function Darshan({ event }: { event: EventId }) {
   const { t, language } = useLanguage()
   const phone = usePhone()
   const saved = useSavedTickets()
+  const bookings = ticketsFor(event)
+  const newYear = event === 'new-year'
+  const highlight = HIGHLIGHT[event]
   const [selected, setSelected] = useState(bookings[0]?.id ?? '')
   const [slots, setSlots] = useState<Record<string, string>>({})
   const [devotees, setDevotees] = useState(1)
@@ -189,7 +198,7 @@ export function Darshan() {
     return (
       <section className="darshan-details" aria-label={t(ticket.name)}>
         <div className="darshan-inclusions">
-          {ticket.id === 'special' && (
+          {ticket.id === 'special' /* Thaipusam only: kavadi bearers walk in free */ && (
             <p className="kavadi-notice">
               <BadgePercent size={16} aria-hidden="true" />
               <strong>{t("This ticket is free for devotees carrying a kavadi.")}</strong>
@@ -258,7 +267,7 @@ export function Darshan() {
         <header className="darshan-header">
           <div className="darshan-title-group">
             <p className="darshan-eyebrow">{t("CHOOSE YOUR DARSHAN")}</p>
-            <h2 id="darshan-title">{t("Book Your Darshan")}</h2>
+            <h2 id="darshan-title">{t(newYear ? "Book Your New Year Darshan" : "Book Your Darshan")}</h2>
           </div>
           {saved.length > 0 && <a className="my-tickets-pill" href="#tickets">
             <TicketIcon size={16} aria-hidden="true" />
@@ -277,15 +286,15 @@ export function Darshan() {
             <div className="timing-item">
               <Landmark size={24} strokeWidth={1.6} aria-hidden="true" />
               <div>
-                <span>{t("Maha Abhishekam")}</span>
-                <strong>{t("12:30 PM")}</strong>
+                <span>{t(highlight.label)}</span>
+                <strong>{t(highlight.time)}</strong>
               </div>
             </div>
           </div>
         </header>
 
-        {phone ? <PhoneBooking left={left} /> : <div className="darshan-board">
-          <fieldset className="darshan-offers">
+        {phone ? <PhoneBooking event={event} left={left} /> : <div className="darshan-board">
+          <fieldset className={bookings.length === 2 ? 'darshan-offers is-pair' : 'darshan-offers'}>
             <legend className="sr-only">{t("Choose your ticket type")}</legend>
             {bookings.map(ticket => {
               const isSelected = selected === ticket.id
@@ -385,7 +394,7 @@ export function Darshan() {
               </strong>
               <span className="summary-meta">
                 {needsSession ? waitingText
-                  : <>{activeSlot ? slotText(activeSlot, t) : t(activeTicket.time ?? '')} · {t("22 Jan")}</>}
+                  : <>{activeSlot ? slotText(activeSlot, t) : t(activeTicket.time ?? '')} · {t(EVENTS[event].shortDate)}</>}
               </span>
             </div>
 
