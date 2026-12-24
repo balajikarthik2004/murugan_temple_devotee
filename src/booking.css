@@ -579,6 +579,10 @@
 
 @media (max-width: 640px) {
   .modal-backdrop { padding: .6rem 0 0; place-items: end stretch; background: #2a070e33; }
+  /* Only the part of the screen above the keyboard (set by Modal.tsx). */
+  .modal-backdrop { top: var(--visible-top, 0); bottom: auto; height: var(--visible-height, 100%); }
+  /* A field scrolled into view clears the sheet's header and its Pay bar. */
+  .booking-body { scroll-padding-block: 1rem 1.5rem; }
   .modal-card {
     height: 100%; border-radius: 20px 20px 0 0;
     animation: sheet-in .3s cubic-bezier(.2,.8,.3,1) both;
