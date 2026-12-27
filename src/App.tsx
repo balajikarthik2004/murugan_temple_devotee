@@ -170,7 +170,7 @@ function Hero({ event: id }: { event: EventId }) {
           </span>
           <div>
             <p className="hero-info-label">{t("LOCATION")}</p>
-            <strong className="hero-info-value">{t("Azhagan Murugan Temple")}</strong>
+            <strong className="hero-info-value">{t("Azhagan Malai Murugan Temple")}</strong>
             <a className="hero-info-sub map-link" href={templeMapUrl} target="_blank" rel="noopener noreferrer">{t("Hosur, Tamil Nadu")}</a>
           </div>
         </div>
@@ -268,7 +268,13 @@ function Visit({ event }: { event: EventId }) {
               <a href="#programme">{t("Compare darshan timings and ticket prices")}</a>
             </li>
           </ul>
-          <a className="location map-link" href={templeMapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" />{t("Hosur, Tamil Nadu")}</a>
+          <a className="location map-link" href={templeMapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" />
+            <span className="location-address">
+              <strong>{t("Azhagan Malai Murugan Temple")}</strong>
+              <span>{t("Opposite Hosur Corporation Office,")}</span>
+              <span>{t("Bagalur Road, Hosur, Tamil Nadu.")}</span>
+            </span>
+          </a>
         </div>
       </div>
       <img className="visit-peacock" src={peacock} alt="" loading="lazy" />
