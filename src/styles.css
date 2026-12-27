@@ -660,7 +660,9 @@ ul, ol { list-style: none; }
 .visit-icon { flex: none; display: grid; place-items: center; width: 2.05em; height: 2.05em; border-radius: .45em; background: #ffebcf; color: #86092d; }
 .visit-icon svg { width: 70%; height: 70%; }
 .location { border-top: 1px solid #e7ac52; width: fit-content; padding: .65em 1.75em 0 .18em; color: #850528; font-size: clamp(.95rem, 1.2vw, 1.25rem); }
-.location svg { width: 1.55em; height: 1.55em; }
+.location svg { flex: none; width: 1.55em; height: 1.55em; }
+.location-address > * { display: block; }
+.location-address > span { font-size: .85em; font-weight: 500; line-height: 1.5; }
 .map-link { width: fit-content; font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
 .hero-info-sub.map-link { color: #ffe3a5; }
 .map-link:hover, .map-link:focus-visible { text-decoration-thickness: 2px; }

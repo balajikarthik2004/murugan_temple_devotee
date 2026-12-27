@@ -9,7 +9,7 @@ export const festivalCalendarUrl = 'https://calendar.google.com/calendar/render?
   text: 'Thaipusam at Azhagan Murugan Temple',
   dates: '20270122/20270123',
   ctz: 'Asia/Kolkata',
-  location: 'Azhagan Murugan Temple, Azhagan Malai, Bagalur Road, Hosur, Tamil Nadu',
+  location: 'Azhagan Malai Murugan Temple, Opposite Hosur Corporation Office, Bagalur Road, Hosur, Tamil Nadu',
   details: 'Temple hours (IST): 4:00 AM to 1:30 PM and 3:30 PM to 9:00 PM.',
 }).toString()
 
