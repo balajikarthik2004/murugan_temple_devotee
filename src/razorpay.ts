@@ -33,7 +33,7 @@ export async function pay(order: { id: string; key: string }, amount: number, de
   return new Promise<PaymentResult | null>(resolve => {
     const checkout = new window.Razorpay!({
       key: order.key, order_id: order.id, amount, currency: 'INR', description,
-      name: 'Azhagan Murugan Temple', theme: { color: '#690e1c' },
+      name: 'Azhagan Malai Murugan Temple', theme: { color: '#690e1c' },
       handler: resolve, modal: { ondismiss: () => resolve(null) },
       // With the contact prefilled, checkout skips its own "Contact details" step.
       // It is locked because the WhatsApp ticket goes to the number on the booking.

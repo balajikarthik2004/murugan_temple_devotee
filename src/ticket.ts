@@ -362,7 +362,7 @@ export function jpegPdf(jpeg: Uint8Array, width: number, height: number, title: 
     '\nendstream')
   object(5, `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`)
   // The title is made of the reference's hex digits, so it needs no escaping.
-  object(6, `<< /Title (${title.replace(/[^\w -]/g, '')}) /Producer (Azhagan Murugan Temple) >>`)
+  object(6, `<< /Title (${title.replace(/[^\w -]/g, '')}) /Producer (Azhagan Malai Murugan Temple) >>`)
 
   const xref = length
   push(

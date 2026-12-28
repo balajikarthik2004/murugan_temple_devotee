@@ -283,8 +283,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
 
 /** Where to come, and when the doors are open. Shown on every printed ticket. */
 const VENUE = {
-  temple: 'Azhagan Murugan Temple',
-  place: 'Azhagan Malai Murugan Temple',
+  temple: 'Azhagan Malai Murugan Temple',
   address: 'Opposite Hosur Corporation Office, Bagalur Road, Hosur, Tamil Nadu',
   hours: 'Nadai thirappu 4:00 AM · Temple open 4:00 AM – 1:30 PM and 3:30 – 9:00 PM IST',
 }
@@ -386,7 +385,7 @@ function TicketCard({
 
           <p className="ticket-where">
             <MapPin size={13} aria-hidden="true" />
-            {t(VENUE.place)} · {t(VENUE.address)}
+            {t(VENUE.temple)} · {t(VENUE.address)}
           </p>
         </div>
 

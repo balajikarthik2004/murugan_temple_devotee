@@ -34,7 +34,7 @@ function Brand({ event = 'thaipusam' }: { event?: EventId }) {
   return <a className="brand" href={event === 'new-year' ? EVENTS.thaipusam.path : '#top'}>
     <img src={templeEmblem} alt="" width="44" height="44" />
     <span className="brand-text">
-      <span className="brand-name">{t("Azhagan Murugan Temple")}</span>
+      <span className="brand-name">{t("Azhagan Malai Murugan Temple")}</span>
       <span className="brand-sub">{t("HOSUR")}</span>
     </span>
   </a>
@@ -255,7 +255,7 @@ function Visit({ event }: { event: EventId }) {
         <div className="visit-copy" data-reveal>
           <p className="eyebrow visit-eyebrow">{t("Before you come")}</p>
           <h2 id="visit-title">{t("Plan your visit")}</h2>
-          <p>{t("Azhagan Murugan Temple stands on a hill overlooking Hosur. You’ll find it on Bagalur Road, opposite the municipal corporation office.")}</p>
+          <p>{t("Azhagan Malai Murugan Temple stands on a hill overlooking Hosur. You’ll find it on Bagalur Road, opposite the municipal corporation office.")}</p>
           <ul className="visit-links">
             <li>
               <span className="visit-icon" aria-hidden="true"><CalendarDays size={16} /></span>
@@ -330,7 +330,7 @@ function Footer({ event }: { event: EventId }) {
         </ul>
       </section>
       <div className="footer-base">
-        <small>© 2027 {t("Azhagan Murugan Temple")}</small>
+        <small>© 2027 {t("Azhagan Malai Murugan Temple")}</small>
         <a href="tel:+919789045678"><Phone size={14} aria-hidden="true" />{t("Temple office")} <bdi>+91 97890 45678</bdi></a>
       </div>
     </div>
