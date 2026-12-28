@@ -119,8 +119,8 @@ function Header({ event }: { event: EventId }) {
   </header>
 }
 
-/** The main page's New Year Darshan button. Hidden for now; true brings it back. /new-year itself stays open. */
-const SHOW_NEW_YEAR_BUTTON: boolean = false
+/** The main page's links to New Year Darshan (top button and footer). Hidden for now; true brings them back. /new-year itself stays open. */
+const SHOW_NEW_YEAR_LINKS: boolean = false
 
 function Hero({ event: id }: { event: EventId }) {
   const { t } = useLanguage()
@@ -149,7 +149,7 @@ function Hero({ event: id }: { event: EventId }) {
               <CalendarDays size={18} aria-hidden="true" />
               <span>{t("Thaipusam 2027")}</span>
             </a>
-          : SHOW_NEW_YEAR_BUTTON && <a className="button hero-btn-newyear" href={EVENTS['new-year'].path}
+          : SHOW_NEW_YEAR_LINKS && <a className="button hero-btn-newyear" href={EVENTS['new-year'].path}
               aria-label={t("Book New Year darshan") + ' · ' + t(EVENTS['new-year'].shortDate)}>
               <Sparkles className="hero-btn-newyear-icon" size={18} aria-hidden="true" />
               <span>{t("New Year Darshan")}</span>
@@ -313,7 +313,7 @@ function Footer({ event }: { event: EventId }) {
         <nav className="footer-guide" aria-label={t("Festival guide")}>
           <a href="#programme">{t("Book your darshan")}</a>
           {event === 'thaipusam'
-            ? <><a href="#rituals">{t("Ritual programme")}</a><a href="/new-year">{t("New Year Darshan")}</a></>
+            ? <><a href="#rituals">{t("Ritual programme")}</a>{SHOW_NEW_YEAR_LINKS && <a href="/new-year">{t("New Year Darshan")}</a>}</>
             : <a href="/">{t("Thaipusam 2027")}</a>}
           <a href="#visit">{t("Plan your visit")}</a>
         </nav>
