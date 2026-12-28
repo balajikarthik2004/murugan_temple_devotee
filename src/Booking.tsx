@@ -231,7 +231,8 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
                   aria-invalid={showPhoneProblem} aria-describedby={showPhoneProblem ? 'phone-problem' : undefined}
                   value={phone} onChange={field => setPhone(field.target.value)} onBlur={() => setTouched(was => ({ ...was, phone: true }))} />
               </span>
-              {showPhoneProblem && <small className="field-error" id="phone-problem">{phoneProblem}</small>}</label>
+              {showPhoneProblem && <small className="field-error" id="phone-problem">{phoneProblem}</small>}
+              {ticket.price === 0 && <small className="field-hint">{t("One free booking per mobile number")}</small>}</label>
             <label className="field wide"><span className="field-label">{t("Full name")}</span>
               <input ref={nameInput} autoComplete="name" autoCapitalize="words" enterKeyHint="go" required maxLength={100} pattern=".*\S.*" placeholder={t("As it should appear on the ticket")}
                 aria-invalid={showNameProblem} aria-describedby={showNameProblem ? 'name-problem' : undefined}
