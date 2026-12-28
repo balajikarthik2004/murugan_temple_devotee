@@ -119,6 +119,9 @@ function Header({ event }: { event: EventId }) {
   </header>
 }
 
+/** The main page's New Year Darshan button. Hidden for now; true brings it back. /new-year itself stays open. */
+const SHOW_NEW_YEAR_BUTTON: boolean = false
+
 function Hero({ event: id }: { event: EventId }) {
   const { t } = useLanguage()
   const event = EVENTS[id]
@@ -146,7 +149,7 @@ function Hero({ event: id }: { event: EventId }) {
               <CalendarDays size={18} aria-hidden="true" />
               <span>{t("Thaipusam 2027")}</span>
             </a>
-          : <a className="button hero-btn-newyear" href={EVENTS['new-year'].path}
+          : SHOW_NEW_YEAR_BUTTON && <a className="button hero-btn-newyear" href={EVENTS['new-year'].path}
               aria-label={t("Book New Year darshan") + ' · ' + t(EVENTS['new-year'].shortDate)}>
               <Sparkles className="hero-btn-newyear-icon" size={18} aria-hidden="true" />
               <span>{t("New Year Darshan")}</span>
