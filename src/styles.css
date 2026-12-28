@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ===========================================================================
-   Azhagan Murugan Temple — Thaipusam 2027
+   Azhagan Malai Murugan Temple — Thaipusam 2027
    A sandal-and-kumkumam palette, carved-stone display type and a gold vel
    motif that threads the page together.
    =========================================================================== */
@@ -783,6 +783,7 @@ html:lang(ta) :is(.offer-tamil, .ritual-tamil, .ticket-festival span[lang="ta"])
 html:lang(ta) .festival-info { height: auto; min-height: 80px; }
 /* Tamil words are longer: fixed-width spots get room to wrap. */
 html:lang(ta) .brand-name { font-size: clamp(.92rem, 1.15vw, 1.02rem); }
+@media (max-width: 480px) { html:lang(ta) .brand-name { font-size: clamp(.7rem, 3.5vw, .88rem); } }
 html:lang(ta) .header-links { font-size: .92rem; gap: clamp(12px, 1.6vw, 22px); }
 html:lang(ta) .programme-row { --time-col: 6.6rem; --time-col-sm: 5.6rem; }
 html:lang(ta) .programme-time { white-space: normal; text-align: center; }
