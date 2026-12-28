@@ -128,7 +128,12 @@
 .booking-error {
   margin-top: .85rem; padding: .65rem .9rem; border-radius: 10px;
   background: #fdf0ed; box-shadow: 0 0 0 1px #f0c7bd; color: #9a2b22; font-size: .85rem; line-height: 1.5;
+  scroll-margin-block: 1.1rem;
 }
+.booking-error:focus { outline: none; }
+/* A short glow as it scrolls into view, so it is not missed. */
+@media (prefers-reduced-motion: no-preference) { .booking-error.is-new { animation: error-glow 1.6s ease-out .25s; } }
+@keyframes error-glow { 0%, 60% { box-shadow: 0 0 0 2px #c4453a, 0 0 0 6px #c4453a2e; } }
 
 /* --- summary aside -------------------------------------------------------- */
 
