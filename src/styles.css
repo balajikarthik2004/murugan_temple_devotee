@@ -240,6 +240,12 @@ ul, ol { list-style: none; }
 .hero-photo {
   display: block; width: 100%; height: auto;
 }
+/* Text taller than the picture (Tamil, or a tablet) makes the hero grow: the picture
+   fills it, cropped at the sides, rather than leaving bars above and below. */
+@media (min-width: 751px) {
+  .hero-picture { align-self: stretch; }
+  .hero-photo { height: 100%; object-fit: cover; object-position: 85% 50%; }
+}
 .hero::after, .hero-picture::after {
   content: ""; position: relative; align-self: stretch; pointer-events: none;
   background: linear-gradient(

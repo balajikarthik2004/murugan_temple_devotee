@@ -215,6 +215,8 @@
   "per booking": "பேர் ஒரு பதிவுக்கு",
   "Full name": "முழுப் பெயர்",
   "As it should appear on the ticket": "சீட்டில் இடம்பெற வேண்டிய பெயர்",
+  "One free booking per mobile number": "ஒரு கைபேசி எண்ணுக்கு ஒரு இலவச முன்பதிவு மட்டுமே",
+  "This mobile number already has a free darshan booking. Please try with a different mobile number.": "இந்த கைபேசி எண்ணில் ஏற்கனவே இலவச தரிசனம் முன்பதிவு செய்யப்பட்டுள்ளது. வேறு கைபேசி எண்ணைப் பயன்படுத்தவும்.",
   "Email address": "மின்னஞ்சல் முகவரி",
   "Phone number": "தொலைபேசி எண்",
   "Mobile number": "கைபேசி எண்",

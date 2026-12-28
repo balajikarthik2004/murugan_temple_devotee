@@ -56,6 +56,8 @@
 .booking-body {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  /* As tall as its content, so a long form keeps the space below its last line. */
+  grid-auto-rows: minmax(max-content, auto);
   align-items: stretch; gap: 0;
 }
 .booking-main {
@@ -107,6 +109,7 @@
 .booking-main input:not([type=radio]):focus { outline: none; box-shadow: 0 0 0 2px var(--color-copper); }
 .booking-main input::placeholder { color: #a8958a; }
 .booking-main input[aria-invalid="true"]:not([type=radio]) { border-color: #c4453a; box-shadow: 0 0 0 1px #c4453a; }
+.field-hint { display: block; margin-top: .3rem; font-size: .78rem; color: var(--color-ink-soft); }
 .field-note { display: flex; align-items: center; gap: .4rem; margin-top: .7rem; font-size: .78rem; color: var(--color-ink-soft); }
 .field-note svg { color: var(--color-gold); flex: none; }
 
@@ -125,7 +128,12 @@
 .booking-error {
   margin-top: .85rem; padding: .65rem .9rem; border-radius: 10px;
   background: #fdf0ed; box-shadow: 0 0 0 1px #f0c7bd; color: #9a2b22; font-size: .85rem; line-height: 1.5;
+  scroll-margin-block: 1.1rem;
 }
+.booking-error:focus { outline: none; }
+/* A short glow as it scrolls into view, so it is not missed. */
+@media (prefers-reduced-motion: no-preference) { .booking-error.is-new { animation: error-glow 1.6s ease-out .25s; } }
+@keyframes error-glow { 0%, 60% { box-shadow: 0 0 0 2px #c4453a, 0 0 0 6px #c4453a2e; } }
 
 /* --- summary aside -------------------------------------------------------- */
 
@@ -494,7 +502,7 @@
 }
 .add-email-text { text-decoration: underline; text-underline-offset: 3px; }
 .add-email svg { flex: none; color: var(--color-gold); }
-.field-note { font-size: .88rem; line-height: 1.45; }
+.field-hint, .field-note { font-size: .88rem; line-height: 1.45; }
 .booking-fields { grid-template-columns: 1fr; gap: .8rem; }
 
 /* The one action. */

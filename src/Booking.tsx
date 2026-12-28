@@ -127,6 +127,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
   const pending = useRef(false)
   const attempt = useRef({ fingerprint: '', key: '' })
   const heading = useRef<HTMLHeadingElement>(null)
+  const problem = useRef<HTMLParagraphElement>(null)
 
   const people = Math.min(ceiling, Math.max(1, count))
   const total = priceFor(ticket, people) * 100
@@ -136,6 +137,14 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
   useEffect(() => { onBusy(busy); return () => onBusy(false) }, [busy, onBusy])
   // Announce the sheet. The keyboard is not opened for them: it would cover the summary.
   useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
+  // The service's answer appears under the form, out of sight behind the Pay bar: bring
+  // it into view. Taking the focus also closes a phone's keyboard, which would cover it.
+  useEffect(() => {
+    if (!error) return
+    problem.current?.focus({ preventScroll: true })
+    // At once, not smoothly: a busy phone can drop a smooth scroll half way.
+    problem.current?.scrollIntoView({ block: 'end' })
+  }, [error])
   useEffect(() => { if (withEmail) emailInput.current?.focus() }, [withEmail])
 
   async function submit(formEvent: FormEvent<HTMLFormElement>) {
@@ -231,7 +240,8 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
                   aria-invalid={showPhoneProblem} aria-describedby={showPhoneProblem ? 'phone-problem' : undefined}
                   value={phone} onChange={field => setPhone(field.target.value)} onBlur={() => setTouched(was => ({ ...was, phone: true }))} />
               </span>
-              {showPhoneProblem && <small className="field-error" id="phone-problem">{phoneProblem}</small>}</label>
+              {showPhoneProblem && <small className="field-error" id="phone-problem">{phoneProblem}</small>}
+              {ticket.price === 0 && <small className="field-hint">{t("One free booking per mobile number")}</small>}</label>
             <label className="field wide"><span className="field-label">{t("Full name")}</span>
               <input ref={nameInput} autoComplete="name" autoCapitalize="words" enterKeyHint="go" required maxLength={100} pattern=".*\S.*" placeholder={t("As it should appear on the ticket")}
                 aria-invalid={showNameProblem} aria-describedby={showNameProblem ? 'name-problem' : undefined}
@@ -249,7 +259,7 @@ export function Booking({ ticket, initialPeople = 1, initialSlot, onClose, onBus
             ? t("No payment needed. Your ticket is confirmed straight away.")
             : t("Secure payment by Razorpay — UPI, cards and net banking.")}</p>
 
-          {error && <p className="booking-error" role="alert">{t(error)}</p>}
+          {error && <p className="booking-error is-new" role="alert" ref={problem} tabIndex={-1}>{t(error)}</p>}
         </div>
 
         <aside className="booking-summary" aria-label={t("Booking summary")}>
